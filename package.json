@@ -8,13 +8,13 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "npm run build && node server/index.js",
     "dev:gateway": "node apps/gateway/server.js",
     "dev:auth": "node apps/auth/server.js",
     "dev:dashboard": "node apps/dashboard/server.js",
     "dev:all": "./start-loop.sh",
     "stop:all": "./stop-loop.sh",
-    "lint": "node --check server/index.js && node --check server/db.js && node --check apps/gateway/server.js && node --check apps/auth/server.js && node --check apps/dashboard/server.js && npx esbuild src/main.jsx --bundle --platform=browser --format=esm --outfile=/tmp/hauzral-main-check.mjs && npx esbuild src/components/ProjectsSection.jsx --bundle --platform=browser --format=esm --outfile=/tmp/hauzral-projects-check.mjs",
+    "lint": "node --check server/index.js && node --check server/db.js && node --check apps/gateway/server.js && node --check apps/auth/server.js && node --check apps/dashboard/server.js && npx esbuild src/main.jsx --bundle --platform=browser --format=esm --loader:.jpg=file --loader:.png=file --loader:.webp=file --outfile=/tmp/hauzral-main-check.mjs && npx esbuild src/components/ProjectsSection.jsx --bundle --platform=browser --format=esm --loader:.jpg=file --loader:.png=file --loader:.webp=file --outfile=/tmp/hauzral-projects-check.mjs",
     "test": "node --test tests/*.test.js",
     "build": "vite build",
     "check": "node --check server/index.js && node --check server/db.js && node --check apps/gateway/server.js && node --check apps/auth/server.js && node --check apps/dashboard/server.js",
@@ -23,18 +23,24 @@
     "server:dev": "node --watch server/index.js"
   },
   "dependencies": {
+    "@google/genai": "^3.12.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^4.21.2",
+    "firebase": "^13.5.1",
+    "framer-motion": "^15.0.3",
     "http-proxy-middleware": "^3.0.0",
     "jsonwebtoken": "^9.0.2",
+    "lucide-react": "^1.96.0",
     "openai": "^6.45.0",
     "pg": "^8.13.1",
     "react-router-dom": "^7.18.0"
   },
   "devDependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
     "@vitejs/plugin-react": "^4.3.4",
     "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "vite": "^6.0.7"

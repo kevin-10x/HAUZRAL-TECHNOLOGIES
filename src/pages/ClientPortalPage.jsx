@@ -4,11 +4,18 @@ import { useAuth } from "../context/AuthContext";
 import ClientPortalSection from "../components/ClientPortalSection";
 
 export default function ClientPortalPage() {
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, authReady } = useAuth();
   const location = useLocation();
 
+  if (!authReady) {
+    return (
+      <section className="section" style={{ textAlign: "center", padding: "64px 24px" }}>
+        <p style={{ color: "var(--muted)" }}>Loading your workspace...</p>
+      </section>
+    );
+  }
+
   if (!isLoggedIn) {
-    // Preserve the destination so the user lands here after signing in
     return (
       <Navigate
         to="/login"
@@ -18,10 +25,5 @@ export default function ClientPortalPage() {
     );
   }
 
-  // 2. Wrap them together so they display correctly on the dashboard
-  return (
-    <div>
-      <ClientPortalSection />
-    </div>
-  );
+  return <ClientPortalSection />;
 }

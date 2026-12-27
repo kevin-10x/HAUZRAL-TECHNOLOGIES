@@ -1,116 +1,191 @@
 import React from "react";
+import { ArrowUpRight, Mail } from "lucide-react";
+import { EditorialReveal, KineticRule } from "../components/MotionPrimitives";
+import artMonolith from "../assets/images/art_process_monolith_1798093977534.jpg";
+
+const CERTIFICATIONS = [
+  "Front-End Development",
+  "Back-End Development",
+  "Java Programming",
+  "Bootstrap Framework",
+  "React.js Development",
+  "Angular Development",
+  "Vue.js Development",
+  "Python Programming",
+  "SQL Database Management",
+  "MongoDB NoSQL",
+  "PHP Web Development",
+  "Machine Learning Fundamentals",
+  "Kotlin Mobile Development",
+  "R Programming for Data Analysis",
+  "Dart & Flutter Development",
+];
 
 function AboutPage() {
   return (
     <section className="section">
-      <div className="hero" style={{ gap: "32px", gridTemplateColumns: "0.8fr 1.2fr" }}>
-        <div style={{ textAlign: "center" }}>
-          <img 
-            src="/founder-kevin.png" 
-            alt="Kevin Kipkoech Kimutai" 
-            style={{ 
-              width: "100%", 
-              maxWidth: "280px", 
-              borderRadius: "24px", 
-              border: "2px solid var(--border)", 
-              boxShadow: "var(--shadow)" 
-            }} 
-          />
-          <div style={{ marginTop: "16px" }}>
-            <h3 style={{ margin: "8px 0 4px" }}>Kevin Kipkoech Kimutai</h3>
-            <p style={{ color: "var(--accent-2)", fontWeight: "600", margin: 0 }}>Founder & Lead Engineer</p>
-            <p style={{ fontSize: "0.9rem", color: "var(--muted)", margin: "4px 0" }}>Eldoret, Kenya</p>
-          </div>
-        </div>
+      <div className="hero" style={{ gap: "48px", gridTemplateColumns: "0.82fr 1.18fr", paddingTop: "24px" }}>
+        <EditorialReveal y={20}>
+          <figure style={{ margin: 0 }}>
+            <div
+              style={{
+                borderRadius: "24px",
+                overflow: "hidden",
+                border: "1px solid var(--border)",
+                boxShadow: "var(--shadow)",
+                maxWidth: "340px",
+                background: "var(--bg-elevated)",
+              }}
+            >
+              <img
+                src="/founder-kevin.png"
+                alt="Kevin Kipkoech Kimutai, Founder and Lead Engineer"
+                referrerPolicy="no-referrer"
+                style={{ width: "100%", height: "auto", objectFit: "cover" }}
+              />
+            </div>
+            <figcaption style={{ marginTop: "18px" }}>
+              <h3 style={{ margin: "0 0 4px", fontSize: "1.45rem" }}>Kevin Kipkoech Kimutai</h3>
+              <p style={{ color: "var(--accent)", fontWeight: 600, margin: 0, fontSize: "0.94rem" }}>
+                Founder &amp; Lead Engineer
+              </p>
+              <p className="mono" style={{ fontSize: "0.78rem", color: "var(--muted)", margin: "6px 0 0" }}>
+                Eldoret, Kenya
+              </p>
+            </figcaption>
+          </figure>
+        </EditorialReveal>
 
-        <div>
-          <span className="eyebrow">MEET THE FOUNDER</span>
-          <h2 style={{ fontSize: "2.4rem", marginTop: "8px" }}>Driving Innovation at Hauzral</h2>
-          <p className="hero-text">
-            Kevin Kipkoech Kimutai is a highly motivated and passionate Software Engineering student at the University of Eastern Africa Baraton with a strong background in software development, artificial intelligence, and modern web technologies. 
-          </p>
-          <p className="hero-text">
-            As the founder of <strong>Hauzral Technologies</strong>, Kevin demonstrates leadership, creativity, and entrepreneurial thinking. Through his startup, he aims to create scalable digital solutions, intelligent software systems, and AI-powered technologies that can contribute to the growth of businesses and the digital transformation of society.
-          </p>
+        <EditorialReveal delay={0.1} y={24}>
+          <div>
+            <p className="eyebrow">Meet the founder</p>
+            <h1 style={{ fontSize: "clamp(2.3rem, 4.4vw, 3.6rem)", marginBottom: "20px" }}>
+              Driving <span className="serif-italic">innovation</span> at Hauzral
+            </h1>
+            <p className="hero-text" style={{ marginBottom: "16px" }}>
+              Kevin Kipkoech Kimutai is a highly motivated Software Engineering student at the University of Eastern
+              Africa Baraton with a strong background in software development, artificial intelligence, and modern web
+              technologies.
+            </p>
+            <p className="hero-text">
+              As the founder of <strong style={{ color: "var(--text)" }}>Hauzral Technologies</strong>, Kevin combines
+              engineering discipline with entrepreneurial focus—creating scalable digital solutions, intelligent software
+              systems, and AI-powered products that accelerate growing businesses.
+            </p>
 
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", marginTop: "24px" }}>
-            <a href="mailto:kipkoechkev6@gmail.com" className="btn btn-secondary">
-              Email Founder
-            </a>
-            <a href="https://www.linkedin.com/in/kevin-kipkoech-a10b11228" target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
-              LinkedIn Profile
-            </a>
-            <a href="https://github.com/kevin10x" target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
-              GitHub Profile
-            </a>
-            <a href="https://portfolio-2-flask-production.up.railway.app" target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-              View Portfolio
-            </a>
-            <a href="https://github.com/kevin-10x/HAUZRAL-TECHNOLOGIES" target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
-              GitHub Repository
-            </a>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", marginTop: "28px" }}>
+              <a
+                href="https://portfolio-2-flask-production.up.railway.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary"
+              >
+                View portfolio
+                <ArrowUpRight size={15} />
+              </a>
+              <a href="mailto:kipkoechkev6@gmail.com" className="btn btn-secondary">
+                <Mail size={15} />
+                Email founder
+              </a>
+              <a
+                href="https://www.linkedin.com/in/kevin-kipkoech-a10b11228"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary"
+              >
+                LinkedIn
+              </a>
+              <a
+                href="https://github.com/kevin10x"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary"
+              >
+                GitHub
+              </a>
+            </div>
           </div>
-        </div>
+        </EditorialReveal>
       </div>
+
+      <KineticRule />
 
       <div className="split-section" style={{ marginTop: "48px" }}>
-        <article className="info-card">
-          <h3>Education</h3>
-          <ul style={{ paddingLeft: "20px", color: "var(--muted)", lineHeight: "1.8" }}>
-            <li>
-              <strong>B.S. in Software Engineering</strong> (Expected 2026)<br />
-              University of Eastern Africa Baraton
-            </li>
-            <li>
-              <strong>Secondary Education</strong> (Grade B)<br />
-              St. Peter's Marakwet High School
-            </li>
-            <li>
-              <strong>Primary Education</strong> (Grade B+)<br />
-              Salaba Academy
-            </li>
-          </ul>
-        </article>
+        <EditorialReveal>
+          <article className="info-card">
+            <p className="eyebrow" style={{ marginBottom: "8px" }}>
+              Academic background
+            </p>
+            <h3>Education</h3>
+            <ul style={{ paddingLeft: "18px", color: "var(--muted)", lineHeight: 1.85, margin: "12px 0 0" }}>
+              <li>
+                <strong style={{ color: "var(--text)" }}>B.S. in Software Engineering</strong>{" "}
+                <span className="mono" style={{ fontSize: "0.78rem" }}>(Expected 2026)</span>
+                <br />
+                University of Eastern Africa Baraton
+              </li>
+              <li>
+                <strong style={{ color: "var(--text)" }}>Secondary Education</strong>{" "}
+                <span className="mono" style={{ fontSize: "0.78rem" }}>(Grade B)</span>
+                <br />
+                St. Peter&apos;s Marakwet High School
+              </li>
+              <li>
+                <strong style={{ color: "var(--text)" }}>Primary Education</strong>{" "}
+                <span className="mono" style={{ fontSize: "0.78rem" }}>(Grade B+)</span>
+                <br />
+                Salaba Academy
+              </li>
+            </ul>
+          </article>
+        </EditorialReveal>
 
-        <article className="info-card">
-          <h3>Core Technical Skills</h3>
-          <div style={{ display: "flex", flexDirection: "column", gap: "8px", color: "var(--muted)" }}>
-            <p><strong>Languages:</strong> Python, Java, JavaScript, C++, PHP, Kotlin, R, Dart</p>
-            <p><strong>Web Tech:</strong> HTML5, CSS3, Bootstrap, React.js, Angular, Vue.js, Node.js, Express.js</p>
-            <p><strong>Databases:</strong> MySQL, MongoDB</p>
-            <p><strong>Tools:</strong> Git, GitHub, VS Code, REST APIs, Postman</p>
-            <p><strong>AI & Data:</strong> LLMs, AI Architecture, Function Calling, ML Workflows, AI Automation</p>
-          </div>
-        </article>
+        <EditorialReveal delay={0.08}>
+          <article className="info-card">
+            <p className="eyebrow" style={{ marginBottom: "8px" }}>
+              Technical stack
+            </p>
+            <h3>Core engineering skills</h3>
+            <div style={{ display: "grid", gap: "10px", color: "var(--muted)", fontSize: "0.94rem", marginTop: "12px" }}>
+              <p style={{ margin: 0 }}>
+                <strong style={{ color: "var(--text)" }}>Languages:</strong> Python, Java, JavaScript, C++, PHP, Kotlin, R, Dart
+              </p>
+              <p style={{ margin: 0 }}>
+                <strong style={{ color: "var(--text)" }}>Web:</strong> HTML5, CSS3, React.js, Angular, Vue.js, Node.js, Express.js
+              </p>
+              <p style={{ margin: 0 }}>
+                <strong style={{ color: "var(--text)" }}>Databases:</strong> MySQL, PostgreSQL, MongoDB, Firestore
+              </p>
+              <p style={{ margin: 0 }}>
+                <strong style={{ color: "var(--text)" }}>AI &amp; Data:</strong> LLMs, AI Architecture, Function Calling, ML Workflows, Automation
+              </p>
+            </div>
+          </article>
+        </EditorialReveal>
       </div>
 
-      <div style={{ marginTop: "32px" }}>
-        <article className="info-card" style={{ width: "100%" }}>
-          <h3>Certifications</h3>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-            {[
-              "Front-End Development", "Back-End Development", "Java Programming", 
-              "Bootstrap Framework", "React.js Development", "Angular Development", 
-              "Vue.js Development", "Python Programming", "SQL Database Management", 
-              "MongoDB NoSQL", "PHP Web Development", "Machine Learning Fundamentals", 
-              "Kotlin Mobile Development", "R Programming for Data Analysis", 
-              "Dart & Flutter Development"
-            ].map(cert => (
-              <span key={cert} style={{
-                background: "rgba(255,255,255,0.06)",
-                border: "1px solid var(--border)",
-                borderRadius: "999px",
-                padding: "4px 12px",
-                fontSize: "0.85rem",
-                color: "var(--text)"
-              }}>{cert}</span>
-            ))}
+      <EditorialReveal delay={0.1}>
+        <div className="art-feature" style={{ marginTop: "36px" }}>
+          <div>
+            <p className="eyebrow">Credentials &amp; disciplines</p>
+            <h2 style={{ fontSize: "clamp(1.75rem, 3vw, 2.4rem)", marginBottom: "18px" }}>
+              Verified across <span className="serif-italic">fifteen</span> disciplines
+            </h2>
+            <p style={{ color: "var(--muted)", lineHeight: 1.9, fontSize: "0.95rem", margin: 0 }}>
+              {CERTIFICATIONS.join("  ·  ")}
+            </p>
           </div>
-        </article>
-      </div>
+          <div className="art-feature-media">
+            <img
+              src={artMonolith}
+              alt="Sunlight casting palm frond shadows across cotton paper beside a carved dark jade prism"
+              referrerPolicy="no-referrer"
+            />
+          </div>
+        </div>
+      </EditorialReveal>
     </section>
   );
 }
 
 export default AboutPage;
-

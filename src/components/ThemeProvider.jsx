@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 
 const ThemeContext = createContext({
   isDark: false,
-  toggleTheme: () => {}
+  toggleTheme: () => {},
 });
 
 export const useTheme = () => useContext(ThemeContext);
@@ -24,7 +24,16 @@ export const ThemeProvider = ({ children }) => {
     }
   }, [isDark]);
 
-  const toggleTheme = () => setIsDark(prev => !prev);
+  useEffect(() => {
+    const savedAccent = localStorage.getItem("custom-accent");
+    if (savedAccent && savedAccent !== "#0e6e4e" && savedAccent !== "#059669") {
+      document.documentElement.style.setProperty("--accent", savedAccent);
+    } else {
+      document.documentElement.style.removeProperty("--accent");
+    }
+  }, []);
+
+  const toggleTheme = () => setIsDark((prev) => !prev);
 
   return (
     <ThemeContext.Provider value={{ isDark, toggleTheme }}>

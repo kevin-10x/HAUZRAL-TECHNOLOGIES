@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Link, Route, Routes, useLocation } from "react-router-dom";
+import { AnimatePresence, MotionConfig } from "framer-motion";
 import "./styles.css";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
@@ -19,49 +20,88 @@ import SignupPage from "./pages/SignupPage";
 import AuthCallbackPage from "./pages/AuthCallbackPage";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { AuthProvider } from "./context/AuthContext";
+import { ErrorBoundary } from "./components/ErrorBoundary";
+import { PageTransition, ScrollProgressLine } from "./components/MotionPrimitives";
 import AIWidget from "./components/Widget.jsx";
+
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) {
+      const target = document.querySelector(hash);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname, hash]);
+  return null;
+}
+
+function AppRoutes() {
+  const location = useLocation();
+
+  return (
+    <AnimatePresence mode="wait">
+      <Routes location={location} key={location.pathname}>
+        <Route path="/" element={<PageTransition><HomePage /></PageTransition>} />
+        <Route path="/about" element={<PageTransition><AboutPage /></PageTransition>} />
+        <Route path="/services" element={<PageTransition><ServicesPage /></PageTransition>} />
+        <Route path="/work" element={<PageTransition><WorkPage /></PageTransition>} />
+        <Route path="/work/:slug" element={<PageTransition><WorkPage /></PageTransition>} />
+        <Route path="/contact" element={<PageTransition><ContactPage /></PageTransition>} />
+        <Route path="/client-portal" element={<PageTransition><ClientPortalPage /></PageTransition>} />
+        <Route path="/admin" element={<PageTransition><AdminPage /></PageTransition>} />
+        <Route path="/settings" element={<PageTransition><SettingsPage /></PageTransition>} />
+        <Route path="/document" element={<PageTransition><DocumentPage /></PageTransition>} />
+        <Route path="/logout" element={<PageTransition><LogoutPage /></PageTransition>} />
+        <Route path="/login" element={<PageTransition><LoginPage /></PageTransition>} />
+        <Route path="/signup" element={<PageTransition><SignupPage /></PageTransition>} />
+        <Route path="/auth-callback" element={<PageTransition><AuthCallbackPage /></PageTransition>} />
+        <Route
+          path="*"
+          element={
+            <PageTransition>
+              <section className="section">
+                <p className="eyebrow">404</p>
+                <h2>Page not found</h2>
+                <p className="section-lead" style={{ marginBottom: "24px" }}>
+                  The requested page could not be found.
+                </p>
+                <Link className="btn btn-primary" to="/">
+                  Back home
+                </Link>
+              </section>
+            </PageTransition>
+          }
+        />
+      </Routes>
+    </AnimatePresence>
+  );
+}
 
 function App() {
   return (
-    <AuthProvider>
-      <ThemeProvider>
-        <div className="page-shell">
-          <Header />
-          <main>
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/about" element={<AboutPage />} />
-              <Route path="/services" element={<ServicesPage />} />
-              <Route path="/work" element={<WorkPage />} />
-              <Route path="/contact" element={<ContactPage />} />
-              <Route path="/client-portal" element={<ClientPortalPage />} />
-              <Route path="/admin" element={<AdminPage />} />
-              <Route path="/settings" element={<SettingsPage />} />
-              <Route path="/document" element={<DocumentPage />} />
-              <Route path="/logout" element={<LogoutPage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/signup" element={<SignupPage />} />
-              <Route path="/auth-callback" element={<AuthCallbackPage />} />
-              <Route
-                path="*"
-                element={
-                  <section className="section">
-                    <h2>Page not found</h2>
-                    <p>The requested page could not be found.</p>
-                    <Link className="btn btn-primary" to="/">
-                      Back home
-                    </Link>
-                  </section>
-                }
-              />
-            </Routes>
-          </main>
-          <Footer />
-        </div>
-        {/* Global floating AI widget — rendered outside page-shell so it's always on top */}
-        <AIWidget />
-      </ThemeProvider>
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <ThemeProvider>
+          <MotionConfig reducedMotion="user">
+            <ScrollProgressLine />
+            <ScrollToTop />
+            <div className="page-shell">
+              <Header />
+              <main>
+                <AppRoutes />
+              </main>
+              <Footer />
+            </div>
+            {/* Global floating AI concierge — rendered outside page-shell so it stays anchored */}
+            <AIWidget />
+          </MotionConfig>
+        </ThemeProvider>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }
 

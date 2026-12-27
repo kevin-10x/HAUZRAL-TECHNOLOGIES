@@ -1,38 +1,228 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import HeroSection from "../components/HeroSection";
+import ProblemSolverSection from "../components/ProblemSolverSection";
+import OffersSection from "../components/OffersSection";
 import ServicesSection from "../components/ServicesSection";
 import ProjectsSection from "../components/ProjectsSection";
+import { EditorialReveal, KineticRule } from "../components/MotionPrimitives";
+import zralAiShowcase from "../assets/images/zral_ai_showcase_1798095565537.jpg";
+import problemSolverTeam from "../assets/images/problem_solver_team_1798095564211.jpg";
+
+const MARQUEE_ITEMS = [
+  "Zral AI Agent Specs",
+  "Web Platforms",
+  "Pharmacy & Clinic Systems",
+  "FinTech & Lending Tools",
+  "Logistics & Dispatch",
+  "Data & ML Automation",
+  "School Management",
+  "Security Audits",
+];
+
+const PROCESS_STEPS = [
+  { step: "01", title: "Discovery", text: "Confirm business goals, target audience, and measurable success criteria." },
+  { step: "02", title: "Planning", text: "Define architecture blueprint, delivery milestones, and sprint scope." },
+  { step: "03", title: "Design", text: "Prepare interface layouts, user flows, and prototypes for client review." },
+  { step: "04", title: "Development", text: "Build frontend, backend APIs, and data integrations with clean handoffs." },
+  { step: "05", title: "Testing", text: "Validate responsiveness, security posture, and release quality checks." },
+  { step: "06", title: "Deployment", text: "Launch to production with documentation and ongoing support." },
+];
 
 function HomePage() {
-  const [apiConnected, setApiConnected] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    async function checkApi() {
-      try {
-        const apiBase = import.meta.env.VITE_API_URL || window.location.origin;
-        const res = await fetch(new URL("/api/health", apiBase).toString(), {
-          signal: AbortSignal.timeout(4000),
-        });
-        if (!cancelled) setApiConnected(res.ok);
-      } catch {
-        if (!cancelled) setApiConnected(false);
-      }
-    }
-    checkApi();
-    return () => { cancelled = true; };
-  }, []);
+  const repeatedMarquee = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS];
 
   return (
     <>
       <HeroSection />
-      {apiConnected && (
-        <div style={{ textAlign: "center", padding: "8px", color: "var(--accent)", fontSize: "0.8rem" }}>
-          API connected · v2.0
+
+      <div className="marquee-band" aria-hidden="true">
+        <div className="marquee-track">
+          {repeatedMarquee.map((label, idx) => (
+            <span key={`${label}-${idx}`} className="marquee-item">
+              {label}
+              <span className="marquee-dot" />
+            </span>
+          ))}
         </div>
-      )}
+      </div>
+
+      <ProblemSolverSection />
+
+      <section className="section" id="zral-ai">
+        <EditorialReveal>
+          <div className="spotlight-dark">
+            <div>
+              <p className="eyebrow">Flagship build · Open on GitHub</p>
+              <h2 style={{ marginBottom: "16px", fontSize: "clamp(2rem, 3.8vw, 3rem)" }}>
+                Introducing <span style={{ color: "#34d399" }}>Zral AI</span>
+              </h2>
+              <p style={{ fontSize: "1.02rem", lineHeight: 1.65, marginBottom: "22px" }}>
+                An engineering design platform that turns raw software ideas into clear, professional
+                technical specifications using collaborative AI agents—so teams build the right thing
+                from day one.
+              </p>
+
+              <ul style={{ listStyle: "none", padding: 0, margin: "0 0 28px", display: "grid", gap: "10px" }}>
+                {[
+                  "React, TypeScript, Vite & Tailwind CSS workspace dashboard",
+                  "FastAPI backend with PostgreSQL, SQLAlchemy & Alembic migrations",
+                  "Argon2 password hashing, JWT auth & workspace membership management",
+                ].map((line) => (
+                  <li key={line} style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "0.92rem", color: "#d5e5de" }}>
+                    <Check size={16} style={{ color: "#34d399", marginTop: "3px", flexShrink: 0 }} />
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
+                <a
+                  href="https://github.com/kevin-10x/ZRAL-AI"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-primary"
+                >
+                  View Zral AI on GitHub
+                  <ArrowUpRight size={15} />
+                </a>
+                <Link
+                  to="/work/zral-ai"
+                  className="btn"
+                  style={{
+                    background: "rgba(255,255,255,0.08)",
+                    borderColor: "rgba(255,255,255,0.22)",
+                    color: "#f3f7f5",
+                  }}
+                >
+                  Read case study
+                </Link>
+              </div>
+            </div>
+
+            <div className="spotlight-dark-media">
+              <img
+                src={zralAiShowcase}
+                alt="Architectural isometric render of brushed obsidian and emerald glass modules representing Zral AI"
+                referrerPolicy="no-referrer"
+              />
+            </div>
+          </div>
+        </EditorialReveal>
+      </section>
+
+      <OffersSection />
+
+      <KineticRule />
+
+      <section className="section">
+        <EditorialReveal>
+          <div className="art-feature">
+            <div className="art-feature-media">
+              <img
+                src={problemSolverTeam}
+                alt="Engineers and designers collaborating around architecture sketches and laptops"
+                referrerPolicy="no-referrer"
+                style={{ objectPosition: "left 40%" }}
+              />
+            </div>
+            <div>
+              <p className="eyebrow">Direct partnership</p>
+              <h2 style={{ marginBottom: "14px" }}>
+                No agency black boxes—just <span className="highlight-accent">real builders</span>
+              </h2>
+              <p className="section-lead" style={{ marginBottom: "24px" }}>
+                You talk straight to the engineers designing your database, interface, and AI workflows,
+                and you follow every milestone, note, and deliverable live in the client portal.
+              </p>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
+                <Link className="btn btn-primary" to="/services#estimator">
+                  Estimate your build
+                  <ArrowRight size={15} />
+                </Link>
+                <Link className="btn btn-secondary" to="/about">
+                  Meet the founder
+                </Link>
+              </div>
+            </div>
+          </div>
+        </EditorialReveal>
+      </section>
+
+      <section className="section" id="process" style={{ paddingTop: "16px" }}>
+        <EditorialReveal>
+          <div className="section-header">
+            <div>
+              <p className="eyebrow">How we deliver</p>
+              <h2>
+                A disciplined <span className="highlight-accent">six-stage</span> workflow
+              </h2>
+            </div>
+            <p className="section-lead">
+              Every project moves cleanly from Discovery to Deployment with live visibility in your client workspace.
+            </p>
+          </div>
+        </EditorialReveal>
+
+        <div className="process-list">
+          {PROCESS_STEPS.map((item, index) => (
+            <EditorialReveal key={item.step} delay={index * 0.05} y={16}>
+              <article className="process-cell" style={{ height: "100%" }}>
+                <span className="process-index">{item.step}</span>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </article>
+            </EditorialReveal>
+          ))}
+        </div>
+      </section>
+
+      <KineticRule />
       <ServicesSection />
-      <ProjectsSection />
+      <KineticRule />
+      <ProjectsSection featuredOnly />
+
+      <section className="section">
+        <EditorialReveal>
+          <div className="cta-band">
+            <div>
+              <p className="eyebrow" style={{ color: "#f59e0b", marginBottom: "10px" }}>
+                Limited launch offer · Code HAUZRAL20
+              </p>
+              <h2>Have a tough problem? Let&apos;s solve it this month.</h2>
+              <p>
+                Book a free discovery review and claim 20% off your first web, software, or AI engagement.
+              </p>
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
+              <Link
+                to="/contact"
+                state={{
+                  promoCode: "HAUZRAL20",
+                  prefillMessage:
+                    "Hi Hauzral team, I'd like to claim HAUZRAL20 (20% off first project) and book a free technical discovery review.",
+                }}
+                className="btn btn-primary"
+              >
+                Claim 20% off now
+                <ArrowRight size={16} />
+              </Link>
+              <Link
+                to="/services#estimator"
+                className="btn"
+                style={{
+                  background: "rgba(255,255,255,0.08)",
+                  borderColor: "rgba(255,255,255,0.22)",
+                  color: "#f3f7f5",
+                }}
+              >
+                Calculate pricing
+              </Link>
+            </div>
+          </div>
+        </EditorialReveal>
+      </section>
     </>
   );
 }

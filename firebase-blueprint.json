@@ -1,0 +1,222 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private user account profile isolated to the authenticated owner or an admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the client or user.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email address.",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "picture": {
+          "type": "string",
+          "description": "Optional avatar URL.",
+          "maxLength": 500
+        },
+        "company": {
+          "type": "string",
+          "description": "Optional company or organization name.",
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "description": "Optional phone number.",
+          "maxLength": 40
+        },
+        "projectType": {
+          "type": "string",
+          "description": "Optional primary service interest.",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": ["uid", "name", "email", "createdAt", "updatedAt"]
+    },
+    "ClientProject": {
+      "title": "Client Project",
+      "description": "Client project request with a six-stage delivery pipeline tracked by owner and admins.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the client who owns this project.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clientName": {
+          "type": "string",
+          "description": "Name of the client submitting the project.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "clientEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Email address of the client.",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "company": {
+          "type": "string",
+          "description": "Optional client company name.",
+          "maxLength": 120
+        },
+        "title": {
+          "type": "string",
+          "description": "Short project title.",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "summary": {
+          "type": "string",
+          "description": "Detailed project description.",
+          "minLength": 5,
+          "maxLength": 3000
+        },
+        "budget": {
+          "type": "string",
+          "description": "Optional target budget range.",
+          "maxLength": 100
+        },
+        "timeline": {
+          "type": "string",
+          "description": "Optional target delivery timeline.",
+          "maxLength": 100
+        },
+        "requirements": {
+          "type": "string",
+          "description": "Optional extra technical requirements.",
+          "maxLength": 3000
+        },
+        "stageStatus": {
+          "type": "string",
+          "description": "Active pipeline stage.",
+          "enum": ["Discovery", "Planning", "Design", "Development", "Testing", "Deployment"]
+        },
+        "stages": {
+          "type": "array",
+          "description": "Fixed 6-stage delivery checklist.",
+          "maxLength": 6
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when project was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when project was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "clientName",
+        "clientEmail",
+        "title",
+        "summary",
+        "stageStatus",
+        "stages",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactInquiry": {
+      "title": "Contact Inquiry",
+      "description": "Incoming project or strategy-call inquiry submitted from the public Contact page.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Sender full name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Sender email address.",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "serviceType": {
+          "type": "string",
+          "description": "Selected primary service category.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "message": {
+          "type": "string",
+          "description": "Project inquiry body.",
+          "minLength": 20,
+          "maxLength": 4000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when inquiry was submitted."
+        }
+      },
+      "required": ["name", "email", "serviceType", "message", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "Admin Record",
+      "description": "Read-only registry of administrator UIDs managed outside client SDKs.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Administrator email address.",
+          "maxLength": 200
+        }
+      },
+      "required": ["email"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles isolated to the owner and admins."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ClientProject" },
+      "description": "Client project briefs and six-stage delivery progress."
+    },
+    "/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/ContactInquiry" },
+      "description": "Contact form inquiries; publicly creatable, admin-only readable."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Immutable admin allowlist readable only by matching authenticated UID."
+    }
+  }
+}

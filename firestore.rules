@@ -1,0 +1,151 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'kipkoechkev6@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isEmailFormat(val) {
+      return val is string && val.size() >= 3 && val.size() <= 200 && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isValidUserProfile(data, expectedUid) {
+      return data.keys().hasAll(['uid', 'name', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'name', 'email', 'picture', 'company', 'phone', 'projectType', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == expectedUid && isValidId(data.uid)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && isEmailFormat(data.email)
+        && (!('picture' in data) || (data.picture is string && data.picture.size() <= 500))
+        && (!('company' in data) || (data.company is string && data.company.size() <= 120))
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 40))
+        && (!('projectType' in data) || (data.projectType is string && data.projectType.size() <= 80))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStageStatus(val) {
+      return val in ['Discovery', 'Planning', 'Design', 'Development', 'Testing', 'Deployment'];
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['ownerId', 'clientName', 'clientEmail', 'title', 'summary', 'stageStatus', 'stages', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'clientName', 'clientEmail', 'company', 'title', 'summary', 'budget', 'timeline', 'requirements', 'stageStatus', 'stages', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 120
+        && isEmailFormat(data.clientEmail)
+        && (!('company' in data) || (data.company is string && data.company.size() <= 120))
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 160
+        && data.summary is string && data.summary.size() >= 5 && data.summary.size() <= 3000
+        && (!('budget' in data) || (data.budget is string && data.budget.size() <= 100))
+        && (!('timeline' in data) || (data.timeline is string && data.timeline.size() <= 100))
+        && (!('requirements' in data) || (data.requirements is string && data.requirements.size() <= 3000))
+        && isValidStageStatus(data.stageStatus)
+        && data.stages is list && data.stages.size() == 6 && data.stages[0] is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidContact(data) {
+      return data.keys().hasAll(['name', 'email', 'serviceType', 'message', 'createdAt'])
+        && data.keys().hasOnly(['name', 'email', 'serviceType', 'message', 'createdAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && isEmailFormat(data.email)
+        && data.serviceType is string && data.serviceType.size() >= 1 && data.serviceType.size() <= 80
+        && data.message is string && data.message.size() >= 20 && data.message.size() <= 4000
+        && data.createdAt is timestamp;
+    }
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Startup connection probe
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Admin registry — strictly read-only for matching UID
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+
+    // User profiles — PII isolated to owner or admin
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerified() && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && request.auth.uid == userId
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'picture', 'company', 'phone', 'projectType', 'updatedAt']);
+      allow delete: if isAdmin();
+    }
+
+    // Client projects — owner & admin access with strict stage/update partitioning
+    match /projects/{projectId} {
+      allow get: if isSignedIn() && isValidId(projectId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerified() && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().stageStatus == 'Discovery'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['stageStatus', 'stages', 'updatedAt'])) ||
+          (existing().ownerId == request.auth.uid
+            && existing().stageStatus != 'Deployment'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'summary', 'budget', 'timeline', 'requirements', 'company', 'updatedAt']))
+        );
+      allow delete: if isVerified() && isValidId(projectId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // Public contact inquiries — anyone can submit, only admins can read/manage
+    match /contacts/{contactId} {
+      allow create: if isValidId(contactId)
+        && isValidContact(incoming())
+        && incoming().createdAt == request.time;
+      allow get: if isAdmin() && isValidId(contactId);
+      allow list: if isAdmin();
+      allow update, delete: if isAdmin() && isValidId(contactId);
+    }
+  }
+}

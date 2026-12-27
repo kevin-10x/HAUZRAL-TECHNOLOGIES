@@ -3,7 +3,7 @@ import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import cors from "cors";
-import OpenAI from "openai"; // 1. Added OpenAI Import
+import { generateHauzralReply } from "./gemini.js";
 import {
   createClient,
   createContactSubmission,
@@ -27,17 +27,22 @@ const googleClientId = process.env.GOOGLE_CLIENT_ID;
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
 const adminApiKey = process.env.ADMIN_API_KEY;
 
-// 2. Initialize OpenAI instance
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+function parseCorsOrigins(raw) {
+  if (!raw) return true;
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : true;
+  } catch {
+    return raw.split(",").map((s) => s.trim()).filter(Boolean);
+  }
+}
 
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
 app.use(express.json({ limit: "100kb" }));
 
 app.use(cors({
-  origin: process.env.CORS_ORIGINS ? JSON.parse(process.env.CORS_ORIGINS) : ["http://localhost:3000", "http://localhost:5173"],
+  origin: parseCorsOrigins(process.env.CORS_ORIGINS),
   credentials: true,
 }));
 
@@ -71,7 +76,7 @@ app.get("/api/health", async (_req, res) => {
     return res.json({
       status: "ok",
       service: "hauzral-technologies",
-      database: "not configured",
+      database: "in-memory",
     });
   }
 
@@ -88,6 +93,121 @@ app.get("/api/health", async (_req, res) => {
       service: "hauzral-technologies",
       database: "unavailable",
       error: error instanceof Error ? error.message : "Unknown database error",
+    });
+  }
+});
+
+const GITHUB_SOURCES = [
+  { type: "users", name: "kevin-10x" },
+  { type: "orgs", name: "Coding-with-zral" },
+  { type: "orgs", name: "Hauzral-technologies" },
+];
+const GITHUB_EXCLUDED = new Set(["demo-repository"]);
+let githubCache = { data: null, expiresAt: 0 };
+
+app.get("/api/github/repos", async (req, res) => {
+  const forceRefresh = req.query.refresh === "1";
+  const now = Date.now();
+
+  if (!forceRefresh && githubCache.data && githubCache.expiresAt > now) {
+    return res.json({ ...githubCache.data, cached: true });
+  }
+
+  try {
+    const headers = {
+      Accept: "application/vnd.github+json",
+      "User-Agent": "hauzral-technologies-app",
+    };
+
+    if (process.env.GITHUB_TOKEN) {
+      headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+    }
+
+    const results = await Promise.allSettled(
+      GITHUB_SOURCES.map(async (src) => {
+        const url = `https://api.github.com/${src.type}/${src.name}/repos?per_page=100&sort=updated`;
+        const response = await fetch(url, { headers });
+        if (!response.ok) {
+          throw new Error(`GitHub ${src.name} returned ${response.status}`);
+        }
+        const items = await response.json();
+        return Array.isArray(items) ? items : [];
+      })
+    );
+
+    const seen = new Set();
+    const repos = [];
+    const errors = [];
+
+    results.forEach((result, idx) => {
+      if (result.status === "rejected") {
+        errors.push(`${GITHUB_SOURCES[idx].name}: ${result.reason?.message || "Unavailable"}`);
+        return;
+      }
+      for (const item of result.value) {
+        if (!item || item.private || GITHUB_EXCLUDED.has(item.name)) continue;
+        const fullName = String(item.full_name || "");
+        const key = fullName.toLowerCase();
+        if (!fullName || seen.has(key)) continue;
+        seen.add(key);
+
+        repos.push({
+          fullName,
+          org: item.owner?.login || GITHUB_SOURCES[idx].name,
+          name: item.name,
+          description: item.description || "",
+          language: item.language || "",
+          stars: Number(item.stargazers_count) || 0,
+          forks: Number(item.forks_count) || 0,
+          updatedAt: item.pushed_at || item.updated_at || "",
+          homepage: typeof item.homepage === "string" && item.homepage.startsWith("http") ? item.homepage : "",
+          htmlUrl: item.html_url || `https://github.com/${fullName}`,
+          topics: Array.isArray(item.topics) ? item.topics.slice(0, 6) : [],
+        });
+      }
+    });
+
+    if (repos.length === 0 && githubCache.data) {
+      return res.json({ ...githubCache.data, cached: true, partialErrors: errors });
+    }
+
+    repos.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+
+    const totalStars = repos.reduce((sum, r) => sum + r.stars, 0);
+    const totalForks = repos.reduce((sum, r) => sum + r.forks, 0);
+    const langCounts = {};
+    for (const r of repos) {
+      if (r.language) {
+        langCounts[r.language] = (langCounts[r.language] || 0) + 1;
+      }
+    }
+    const topLanguages = Object.entries(langCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6)
+      .map(([name, count]) => ({ name, count }));
+
+    const payload = {
+      syncedAt: new Date().toISOString(),
+      totalRepos: repos.length,
+      totalStars,
+      totalForks,
+      topLanguages,
+      repos,
+      ...(errors.length ? { partialErrors: errors } : {}),
+    };
+
+    if (repos.length > 0) {
+      githubCache = { data: payload, expiresAt: now + 10 * 60 * 1000 };
+    }
+
+    return res.status(repos.length > 0 ? 200 : 502).json(payload);
+  } catch (error) {
+    if (githubCache.data) {
+      return res.json({ ...githubCache.data, cached: true });
+    }
+    return res.status(502).json({
+      error: "Unable to reach GitHub right now.",
+      details: error instanceof Error ? error.message : "Unknown error",
     });
   }
 });
@@ -374,7 +494,7 @@ app.get("/api/auth/google/callback", async (req, res) => {
       // Non-fatal
     }
 
-    const frontendUrl = process.env.CLIENT_URL || process.env.APP_URL || "http://localhost:3000";
+    const frontendUrl = process.env.CLIENT_URL || process.env.APP_URL || getAppUrl(req);
 
     const callbackUrl = new URL(`${frontendUrl}/auth-callback`);
     callbackUrl.searchParams.set("name",    profile.name    || "");
@@ -392,63 +512,41 @@ app.get("/api/auth/google/callback", async (req, res) => {
   }
 });
 
-// 3. AI CHAT ROUTE (Upgraded with production error telemetry and assertions)
+// 3. AI CHAT ROUTE (Powered by Gemini API via @google/genai Interactions API)
 app.post("/api/ai/chat", async (req, res) => {
   try {
-    const { message } = req.body;
+    const message = String(req.body?.message ?? "").trim();
 
-    console.log("Incoming message:", message);
-
-    if (!message || !message.trim()) {
-      return res.status(400).json({ error: "Message is required" });
+    if (!message) {
+      return res.status(400).json({ error: "Message is required." });
     }
 
-    if (!process.env.OPENAI_API_KEY) {
-      console.error("🔥 SYSTEM ERROR: OPENAI_API_KEY missing in runtime environment");
-      return res.status(500).json({ error: "Server missing API key configuration" });
-    }
-
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
-      messages: [
-        {
-          role: "system",
-          content: "You are HAUZRAL AI Assistant. You help users inside HAUZRAL TECHNOLOGIES."
-        },
-        {
-          role: "user",
-          content: message.trim()
-        }
-      ]
-    });
-
-    console.log("OpenAI raw response received successfully.");
-
-    const aiText = response?.choices?.[0]?.message?.content;
-
-    if (!aiText) {
-      return res.status(500).json({
-        error: "AI returned empty response object"
-      });
-    }
-
-    return res.json({
-      response: aiText
-    });
-
+    const aiText = await generateHauzralReply(message);
+    return res.json({ response: aiText });
   } catch (err) {
-    console.error("🔥 FULL AI ROUTE CRASH:", err?.response?.data || err);
+    console.error("AI chat route error:", err?.message || err);
+    const status = err?.statusCode || err?.status || 500;
 
-    // 🔥 SMARTER FALLBACK: Handle OpenAI Quota limits gracefully
-    if (err?.code === "insufficient_quota" || err?.status === 429) {
-      return res.json({
-        response: "AI service is temporarily unavailable due to usage limits. Please try again later."
+    if (status === 403 || status === 400) {
+      return res.status(status).json({
+        error: "Gemini API key is invalid or unauthorized. Please check Settings > Secrets.",
       });
     }
 
-    return res.status(500).json({
-      error: "AI request failed",
-      details: err?.message || "Unknown error occurred"
+    if (status === 429) {
+      return res.status(429).json({
+        error: "AI service usage limit reached. Please try again shortly.",
+      });
+    }
+
+    if (status === 503) {
+      return res.status(503).json({
+        error: "AI assistant is waiting for GEMINI_API_KEY configuration in Settings > Secrets.",
+      });
+    }
+
+    return res.status(status >= 400 && status < 600 ? status : 500).json({
+      error: "AI request failed. Please try again.",
     });
   }
 });
@@ -460,8 +558,8 @@ app.get("*", (_req, res) => {
   res.sendFile(path.join(distPath, "index.html"));
 });
 
-const server = app.listen(port, () => {
-  console.log(`Hauzral app listening on port ${port}`);
+const server = app.listen(port, "0.0.0.0", () => {
+  console.log(`Hauzral app listening on http://0.0.0.0:${port}`);
 });
 
 initializeDatabase()

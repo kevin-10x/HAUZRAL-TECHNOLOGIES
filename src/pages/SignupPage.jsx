@@ -1,10 +1,10 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
-/* Google SVG icon */
 function GoogleIcon() {
   return (
-    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
       <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.2l6.7-6.7C35.9 2.3 30.3 0 24 0 14.7 0 6.7 5.4 2.7 13.3l7.8 6.1C12.5 13 17.8 9.5 24 9.5z" />
       <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.5 2.8-2.1 5.2-4.5 6.8l7 5.4C43.6 36.8 46.5 31 46.5 24.5z" />
       <path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.1.9-4.6l-7.8-6C1 16.4 0 20.1 0 24s1 7.6 2.7 10.7l7.8-6.1z" />
@@ -13,122 +13,121 @@ function GoogleIcon() {
   );
 }
 
+const SERVICE_TYPES = [
+  "Web Development",
+  "System Development",
+  "AI Development",
+  "Data Science",
+  "Data Analysis",
+  "Cybersecurity",
+];
+
 export default function SignupPage() {
   const navigate = useNavigate();
+  const { signInWithGoogle } = useAuth();
+  const [form, setForm] = useState({
+    company: "",
+    phone: "",
+    projectType: SERVICE_TYPES[0],
+  });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  function handleGoogleSignup() {
-    window.location.href = "/api/auth/signup";
+  function handleChange(e) {
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    setError("");
+  }
+
+  async function handleGoogleSignup(e) {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    try {
+      const signedInUser = await signInWithGoogle({
+        company: form.company.trim(),
+        phone: form.phone.trim(),
+        projectType: form.projectType,
+      });
+      navigate(signedInUser.role === "admin" ? "/admin" : "/client-portal", { replace: true });
+    } catch (err) {
+      setError(
+        err?.code === "auth/popup-closed-by-user"
+          ? "Sign-up was cancelled. Please try again."
+          : err instanceof Error
+          ? err.message
+          : "Could not complete sign-up."
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
-    <div
-      style={{
-        minHeight: "80vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "40px 16px",
-      }}
-    >
-      <div
-        className="info-card"
-        style={{ width: "100%", maxWidth: "420px", padding: "40px 32px", textAlign: "center" }}
-      >
-        {/* Brand */}
-        <Link
-          to="/"
-          className="brand"
-          style={{ justifyContent: "center", marginBottom: "6px" }}
-        >
-          <span className="brand-mark">H</span>
-          <span style={{ fontSize: "1.1rem" }}>Hauzral Technologies</span>
-        </Link>
+    <section className="section" style={{ display: "flex", justifyContent: "center", paddingTop: "36px" }}>
+      <div className="info-card" style={{ width: "100%", maxWidth: "520px" }}>
+        <div style={{ textAlign: "center", marginBottom: "24px" }}>
+          <h2 style={{ margin: "0 0 8px", fontSize: "1.9rem" }}>Create your client account</h2>
+          <p style={{ margin: 0, fontSize: "0.95rem" }}>
+            Optionally share your company details, then finish setup with Google Sign-In.
+          </p>
+        </div>
 
-        <h2 style={{ margin: "20px 0 8px", fontSize: "1.6rem" }}>Create your account</h2>
-        <p style={{ color: "var(--muted)", fontSize: "0.9rem", marginBottom: "32px" }}>
-          Join the Hauzral client portal to track your projects and collaborate.
-        </p>
+        <form onSubmit={handleGoogleSignup} className="form-grid" noValidate>
+          <label>
+            Company (optional)
+            <input
+              name="company"
+              type="text"
+              maxLength={120}
+              placeholder="Company name"
+              value={form.company}
+              onChange={handleChange}
+            />
+          </label>
+          <label>
+            Phone (optional)
+            <input
+              name="phone"
+              type="tel"
+              maxLength={40}
+              placeholder="+254 700 000 000"
+              value={form.phone}
+              onChange={handleChange}
+            />
+          </label>
+          <label className="full-width">
+            Primary interest
+            <select name="projectType" value={form.projectType} onChange={handleChange}>
+              {SERVICE_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {type}
+                </option>
+              ))}
+            </select>
+          </label>
 
-        {/* Perks */}
-        <ul
-          style={{
-            listStyle: "none",
-            padding: 0,
-            margin: "0 0 32px",
-            display: "flex",
-            flexDirection: "column",
-            gap: "10px",
-            textAlign: "left",
-          }}
-        >
-          {[
-            "📊 Real-time project progress tracking",
-            "💬 Direct communication with our team",
-            "📁 Access to project files and documents",
-            "🔔 Notifications on milestone updates",
-          ].map((perk) => (
-            <li
-              key={perk}
-              style={{
-                padding: "10px 14px",
-                background: "rgba(45,212,191,0.07)",
-                border: "1px solid rgba(45,212,191,0.2)",
-                borderRadius: "10px",
-                fontSize: "0.9rem",
-                color: "var(--text)",
-              }}
-            >
-              {perk}
-            </li>
-          ))}
-        </ul>
+          {error && (
+            <p role="alert" className="full-width" style={{ margin: 0, color: "#dc2626", fontSize: "0.88rem", fontWeight: 600 }}>
+              {error}
+            </p>
+          )}
 
-        {/* Google sign-up — the only sign-up method */}
-        <button
-          type="button"
-          onClick={handleGoogleSignup}
-          className="btn btn-google"
-          style={{
-            width: "100%",
-            padding: "14px",
-            borderRadius: "12px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "12px",
-            fontSize: "1rem",
-            fontWeight: 600,
-          }}
-        >
-          <GoogleIcon />
-          Sign up with Google
-        </button>
+          <div className="full-width">
+            <button type="submit" disabled={loading} className="btn btn-google" style={{ width: "100%", padding: "14px 20px" }}>
+              <GoogleIcon />
+              {loading ? "Creating account..." : "Sign up with Google"}
+            </button>
+          </div>
+        </form>
 
-        <p style={{ color: "var(--muted)", fontSize: "0.78rem", marginTop: "14px", lineHeight: 1.5 }}>
-          By continuing, you agree to Hauzral's Terms of Service and Privacy Policy.
-        </p>
-
-        <hr style={{ border: "none", borderTop: "1px solid var(--border)", margin: "20px 0" }} />
-
-        <p style={{ color: "var(--muted)", fontSize: "0.88rem", margin: 0 }}>
+        <p style={{ color: "var(--muted)", fontSize: "0.88rem", margin: "20px 0 0", textAlign: "center" }}>
           Already have an account?{" "}
-          <button
-            type="button"
-            onClick={() => navigate("/login", { state: { mode: "signin" } })}
-            style={{
-              background: "none",
-              border: "none",
-              color: "var(--accent)",
-              cursor: "pointer",
-              padding: 0,
-              fontWeight: 600,
-              fontSize: "inherit",
-            }}
-          >
+          <Link to="/login" style={{ color: "var(--accent)", fontWeight: 600, textDecoration: "none" }}>
             Sign in
-          </button>
+          </Link>
         </p>
       </div>
-    </div>
+    </section>
   );
 }

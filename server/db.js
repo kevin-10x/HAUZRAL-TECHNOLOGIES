@@ -18,12 +18,19 @@ const memoryStore = {
   },
 };
 
-export const db = databaseUrl
-  ? new Pool({
+let db = null;
+if (databaseUrl) {
+  try {
+    db = new Pool({
       connectionString: databaseUrl,
       ssl: databaseSsl ? { rejectUnauthorized: false } : false,
-    })
-  : null;
+    });
+  } catch (err) {
+    console.warn("Invalid DATABASE_URL; falling back to in-memory storage.", err instanceof Error ? err.message : err);
+    db = null;
+  }
+}
+export { db };
 
 function buildDefaultStages() {
   return [
@@ -78,19 +85,32 @@ export async function initializeDatabase() {
 
   let lastError;
 
-  for (let attempt = 1; attempt <= 10; attempt += 1) {
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
     try {
       await db.query("SELECT 1");
       lastError = null;
       break;
     } catch (error) {
       lastError = error;
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      if (attempt < 2) {
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      }
     }
   }
 
   if (lastError) {
-    throw lastError;
+    console.warn(
+      "PostgreSQL unavailable; falling back to in-memory storage.",
+      lastError instanceof Error ? lastError.message : lastError
+    );
+    const oldPool = db;
+    db = null;
+    try {
+      await oldPool.end();
+    } catch {
+      // Ignore pool teardown error
+    }
+    return;
   }
 
   await db.query(`

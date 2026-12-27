@@ -1,8 +1,7 @@
 import React, { useState } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
-/* ── Google SVG icon ─────────────────────────────────────── */
 function GoogleIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
@@ -14,384 +13,70 @@ function GoogleIcon() {
   );
 }
 
-/* ── Role tab ────────────────────────────────────────────── */
-function RoleTab({ role, active, onClick }) {
-  return (
-    <button
-      type="button"
-      onClick={() => onClick(role)}
-      style={{
-        flex: 1,
-        padding: "10px 0",
-        border: "none",
-        borderRadius: "10px",
-        cursor: "pointer",
-        fontWeight: 600,
-        fontSize: "0.9rem",
-        background: active
-          ? "linear-gradient(135deg, var(--accent), var(--accent-2))"
-          : "transparent",
-        color: active ? "#fff" : "var(--muted)",
-        transition: "all 0.2s ease",
-      }}
-    >
-      {role === "client" ? "👤 Client" : "🛡️ Admin"}
-    </button>
-  );
-}
-
-/* ── Main LoginPage component ────────────────────────────── */
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login } = useAuth();
-
-  // "signin" | "signup"
-  const [mode, setMode] = useState(location.state?.mode ?? "signin");
-  const [role, setRole] = useState("client");
-
-  const [form, setForm] = useState({ email: "", password: "" });
+  const { signInWithGoogle } = useAuth();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const redirectAfterAuth = location.state?.from ?? (role === "admin" ? "/admin" : "/client-portal");
-
-  function handleChange(e) {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  async function handleGoogleLogin() {
     setError("");
-  }
-
-  /* Simulate credential sign-in (replace with real API call as needed) */
-  async function handleSubmit(e) {
-    e.preventDefault();
-    setError("");
-
-    if (!form.email || !form.password) {
-      setError("Please fill in all fields.");
-      return;
-    }
-
     setLoading(true);
     try {
-      // --- Admin: validate via API key header approach ---
-      if (role === "admin") {
-        const res = await fetch("/api/admin/projects", {
-          headers: { "x-admin-api-key": form.password },
-        });
-        if (!res.ok) {
-          throw new Error("Invalid admin credentials.");
-        }
-        // Store the API key so AdminDashboard can use it without re-entering
-        login({ email: form.email, role: "admin", name: "Admin", apiKey: form.password });
-        navigate(redirectAfterAuth, { replace: true });
-        return;
-      }
-
-      // --- Client: verify the account exists via dedicated endpoint ---
-      const res = await fetch(
-        `/api/clients/${encodeURIComponent(form.email)}/verify`
-      );
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(
-          data.error ||
-            "No account found with that email. Sign up first."
-        );
-      }
-      const data = await res.json();
-      login({
-        email: data.email || form.email,
-        role: "client",
-        name: data.name || form.email.split("@")[0],
-      });
-      navigate(redirectAfterAuth, { replace: true });
+      const signedInUser = await signInWithGoogle();
+      const target =
+        location.state?.from || (signedInUser.role === "admin" ? "/admin" : "/client-portal");
+      navigate(target, { replace: true });
     } catch (err) {
-      setError(err.message ?? "Sign-in failed. Please try again.");
+      setError(
+        err?.code === "auth/popup-closed-by-user"
+          ? "Sign-in was cancelled. Please try again."
+          : err instanceof Error
+          ? err.message
+          : "Sign-in failed. Please try again."
+      );
     } finally {
       setLoading(false);
     }
   }
 
-  /* Google OAuth redirect */
-  function handleGoogleAuth() {
-    const endpoint = mode === "signup" ? "/api/auth/signup" : "/api/auth/google";
-    window.location.href = endpoint;
-  }
-
-  const isSignup = mode === "signup";
-
   return (
-    <div
-      style={{
-        minHeight: "80vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "40px 16px",
-      }}
-    >
-      <div
-        className="info-card"
-        style={{
-          width: "100%",
-          maxWidth: "420px",
-          padding: "36px 32px",
-          position: "relative",
-        }}
-      >
-        {/* Brand mark */}
-        <div style={{ textAlign: "center", marginBottom: "28px" }}>
-          <Link
-            to="/"
-            className="brand"
-            style={{ justifyContent: "center", marginBottom: "8px" }}
-          >
-            <span className="brand-mark">H</span>
-            <span style={{ fontSize: "1.1rem" }}>Hauzral Technologies</span>
-          </Link>
-          <p style={{ color: "var(--muted)", fontSize: "0.9rem", margin: "6px 0 0" }}>
-            {isSignup ? "Create your client account" : "Welcome back"}
-          </p>
-        </div>
+    <section className="section" style={{ display: "flex", justifyContent: "center", paddingTop: "48px", minHeight: "70vh", alignItems: "center" }}>
+      <div className="info-card" style={{ width: "100%", maxWidth: "440px", textAlign: "center" }}>
+        <Link to="/" className="brand" style={{ justifyContent: "center", marginBottom: "14px" }}>
+          <span className="brand-mark">H</span>
+          <span>Hauzral Technologies</span>
+        </Link>
+        <h2 style={{ margin: "0 0 8px", fontSize: "1.9rem" }}>Sign in to your portal</h2>
+        <p style={{ margin: "0 0 28px", fontSize: "0.95rem" }}>
+          Access your projects, track delivery stages, and manage inquiries securely with Google Sign-In.
+        </p>
 
-        {/* Sign-in / Sign-up tab pills */}
-        <div
-          style={{
-            display: "flex",
-            background: "var(--surface-strong)",
-            borderRadius: "12px",
-            padding: "4px",
-            marginBottom: "24px",
-            gap: "4px",
-          }}
-        >
-          <RoleTabPill label="Sign in" active={!isSignup} onClick={() => setMode("signin")} />
-          <RoleTabPill label="Sign up" active={isSignup} onClick={() => setMode("signup")} />
-        </div>
-
-        {/* Role selector — only show on sign-in */}
-        {!isSignup && (
-          <div
-            style={{
-              display: "flex",
-              background: "var(--surface-strong)",
-              borderRadius: "12px",
-              padding: "4px",
-              marginBottom: "24px",
-              gap: "4px",
-            }}
-          >
-            <RoleTab role="client" active={role === "client"} onClick={setRole} />
-            <RoleTab role="admin" active={role === "admin"} onClick={setRole} />
-          </div>
-        )}
-
-        {/* Google button */}
         <button
           type="button"
+          onClick={handleGoogleLogin}
+          disabled={loading}
           className="btn btn-google"
-          onClick={handleGoogleAuth}
-          style={{
-            width: "100%",
-            marginBottom: "20px",
-            gap: "10px",
-            justifyContent: "center",
-            padding: "11px 18px",
-            borderRadius: "12px",
-          }}
+          style={{ width: "100%", padding: "14px 20px" }}
         >
           <GoogleIcon />
-          {isSignup ? "Sign up with Google" : "Continue with Google"}
+          {loading ? "Signing in..." : "Continue with Google"}
         </button>
 
-        {/* If signup mode, only Google is allowed */}
-        {isSignup ? (
-          <div
-            style={{
-              textAlign: "center",
-              color: "var(--muted)",
-              fontSize: "0.85rem",
-              margin: "8px 0 16px",
-            }}
-          >
-            Account creation is only available via Google.
-            <br />
-            Already have an account?{" "}
-            <button
-              type="button"
-              onClick={() => setMode("signin")}
-              style={{
-                background: "none",
-                border: "none",
-                color: "var(--accent)",
-                cursor: "pointer",
-                padding: 0,
-                fontWeight: 600,
-              }}
-            >
-              Sign in
-            </button>
-          </div>
-        ) : (
-          <>
-            {/* Divider */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "10px",
-                marginBottom: "20px",
-              }}
-            >
-              <hr style={{ flex: 1, border: "none", borderTop: "1px solid var(--border)" }} />
-              <span style={{ color: "var(--muted)", fontSize: "0.8rem", whiteSpace: "nowrap" }}>
-                or sign in with email
-              </span>
-              <hr style={{ flex: 1, border: "none", borderTop: "1px solid var(--border)" }} />
-            </div>
-
-            {/* Email/password form */}
-            <form onSubmit={handleSubmit} noValidate>
-              <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-                <AuthInput
-                  label={role === "admin" ? "Admin email" : "Email address / phone"}
-                  name="email"
-                  type={role === "admin" ? "email" : "text"}
-                  placeholder={
-                    role === "admin" ? "admin@hauzral.com" : "you@example.com or +254700…"
-                  }
-                  value={form.email}
-                  onChange={handleChange}
-                  autoComplete="email"
-                />
-                <AuthInput
-                  label={role === "admin" ? "Admin API key" : "Password"}
-                  name="password"
-                  type="password"
-                  placeholder={role === "admin" ? "Enter admin API key" : "Enter your password"}
-                  value={form.password}
-                  onChange={handleChange}
-                  autoComplete={role === "admin" ? "off" : "current-password"}
-                />
-
-                {error && (
-                  <p
-                    role="alert"
-                    style={{
-                      color: "var(--accent-3)",
-                      fontSize: "0.85rem",
-                      margin: 0,
-                      padding: "10px 14px",
-                      background: "rgba(255, 64, 129, 0.1)",
-                      borderRadius: "10px",
-                      border: "1px solid rgba(255, 64, 129, 0.25)",
-                    }}
-                  >
-                    {error}
-                  </p>
-                )}
-
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  disabled={loading}
-                  style={{ width: "100%", borderRadius: "12px", padding: "13px" }}
-                >
-                  {loading ? "Signing in…" : "Sign in"}
-                </button>
-              </div>
-            </form>
-
-            <p
-              style={{
-                textAlign: "center",
-                color: "var(--muted)",
-                fontSize: "0.85rem",
-                marginTop: "20px",
-                marginBottom: 0,
-              }}
-            >
-              Don't have an account?{" "}
-              <button
-                type="button"
-                onClick={() => setMode("signup")}
-                style={{
-                  background: "none",
-                  border: "none",
-                  color: "var(--accent)",
-                  cursor: "pointer",
-                  padding: 0,
-                  fontWeight: 600,
-                }}
-              >
-                Create account
-              </button>
-            </p>
-          </>
+        {error && (
+          <p role="alert" style={{ margin: "16px 0 0", color: "#dc2626", fontSize: "0.88rem", fontWeight: 600 }}>
+            {error}
+          </p>
         )}
+
+        <p style={{ margin: "24px 0 0", fontSize: "0.88rem", color: "var(--muted)" }}>
+          New to Hauzral?{" "}
+          <Link to="/signup" style={{ color: "var(--accent)", fontWeight: 600, textDecoration: "none" }}>
+            Create a client account
+          </Link>
+        </p>
       </div>
-    </div>
-  );
-}
-
-/* ── Small helper sub-components ─────────────────────────── */
-
-function RoleTabPill({ label, active, onClick }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      style={{
-        flex: 1,
-        padding: "9px 0",
-        border: "none",
-        borderRadius: "9px",
-        cursor: "pointer",
-        fontWeight: 600,
-        fontSize: "0.9rem",
-        background: active ? "var(--surface)" : "transparent",
-        color: active ? "var(--text)" : "var(--muted)",
-        boxShadow: active ? "0 2px 8px rgba(0,0,0,0.14)" : "none",
-        transition: "all 0.2s ease",
-      }}
-    >
-      {label}
-    </button>
-  );
-}
-
-function AuthInput({ label, name, type, placeholder, value, onChange, autoComplete }) {
-  return (
-    <label style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "0.85rem", color: "var(--muted)" }}>
-      {label}
-      <input
-        name={name}
-        type={type}
-        placeholder={placeholder}
-        value={value}
-        onChange={onChange}
-        autoComplete={autoComplete}
-        required
-        style={{
-          width: "100%",
-          padding: "11px 14px",
-          borderRadius: "10px",
-          border: "1px solid var(--border)",
-          background: "rgba(255,255,255,0.04)",
-          color: "var(--text)",
-          fontSize: "0.95rem",
-          outline: "none",
-          transition: "border-color 0.2s, box-shadow 0.2s",
-        }}
-        onFocus={(e) => {
-          e.target.style.borderColor = "rgba(45,212,191,0.65)";
-          e.target.style.boxShadow = "0 0 0 3px rgba(45,212,191,0.18)";
-        }}
-        onBlur={(e) => {
-          e.target.style.borderColor = "";
-          e.target.style.boxShadow = "";
-        }}
-      />
-    </label>
+    </section>
   );
 }
