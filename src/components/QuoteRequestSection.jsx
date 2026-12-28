@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { ArrowRight, CheckCircle2, Tag } from "lucide-react";
-import { db, handleFirestoreError, OperationType } from "../lib/firebase";
+import { auth, FIREBASE_ENABLED, db, handleFirestoreError, OperationType } from "../lib/firebase";
 import {
   BUDGET_OPTIONS,
   buildWhatsAppUrl,
@@ -50,11 +50,11 @@ export default function QuoteRequestSection() {
     const phone = form.phone.trim().slice(0, 40);
     const details = form.details.trim();
 
-    if (!name || !email || !details) {
-      setError("Please share your name, email, and a short note about what you need.");
+    if (!name || !details) {
+      setError("Please share your name and a short note about what you need.");
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setError("Please enter a valid email address.");
       return;
     }
@@ -78,8 +78,9 @@ export default function QuoteRequestSection() {
       body: details,
     });
 
+    const canStore = FIREBASE_ENABLED && auth?.currentUser?.emailVerified && email === auth.currentUser.email?.toLowerCase();
     try {
-      await setDoc(doc(db, "contacts", quoteId), {
+      if (canStore) await setDoc(doc(db, "contacts", quoteId), {
         name,
         email,
         serviceType: form.service.slice(0, 80),
@@ -88,18 +89,22 @@ export default function QuoteRequestSection() {
       });
 
       const waFollowUp = [
-        `Hi Hauzral Technologies, I just submitted a quote request.`,
+        `Hi Hauzral Technologies, I would like a quote. [Source: Homepage quote]`,
         `Name: ${name}`,
+        email ? `Email: ${email}` : "",
+        phone ? `Phone: ${phone}` : "",
         `Service: ${form.service}`,
+        `Preferred reply: ${form.preferredChannel}`,
         form.budget !== "Not sure yet" ? `Budget: ${form.budget}` : "",
         promoBenefit ? `Promo code: ${promoKey} (${promoBenefit})` : "",
-        `Summary: ${details.slice(0, 300)}`,
+        `Summary: ${details.slice(0, 1600)}`,
       ]
         .filter(Boolean)
         .join("\n");
 
       setSubmittedQuote({
         name,
+        stored: Boolean(canStore),
         service: form.service,
         preferredChannel: form.preferredChannel,
         promoKey: promoBenefit ? promoKey : "",
@@ -138,8 +143,7 @@ export default function QuoteRequestSection() {
                 Want a clear quote? <span className="highlight-accent">Reach us directly.</span>
               </h2>
               <p className="section-lead" style={{ marginBottom: "22px" }}>
-                Leave your contact details only if you&apos;d like us to follow up. We review every quote
-                request inside our admin dashboard and reply through your preferred channel—usually the same day.
+                Leave only the details you want to share. Review and send your enquiry on WhatsApp. {FIREBASE_ENABLED && "Signed-in clients using their verified email can also save the request."}
               </p>
 
               <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "12px", fontSize: "0.94rem", color: "var(--text-soft)" }}>
@@ -149,7 +153,7 @@ export default function QuoteRequestSection() {
                 </li>
                 <li style={{ display: "flex", gap: "10px", alignItems: "flex-start" }}>
                   <CheckCircle2 size={17} style={{ color: "var(--accent)", marginTop: "3px", flexShrink: 0 }} />
-                  <span>Tracked directly in our enquiry pipeline so nothing gets missed.</span>
+                  <span>You choose whether to send the prepared message.</span>
                 </li>
                 <li style={{ display: "flex", gap: "10px", alignItems: "flex-start" }}>
                   <CheckCircle2 size={17} style={{ color: "var(--accent)", marginTop: "3px", flexShrink: 0 }} />
@@ -182,12 +186,10 @@ export default function QuoteRequestSection() {
             {submittedQuote ? (
               <div style={{ display: "grid", gap: "16px", padding: "12px 0" }}>
                 <CheckCircle2 size={32} style={{ color: "var(--accent)" }} />
-                <h3 style={{ margin: 0, fontSize: "1.55rem" }}>Quote request received</h3>
+                <h3 style={{ margin: 0, fontSize: "1.55rem" }}>{submittedQuote.stored ? "Quote request received" : "Your quote message is ready"}</h3>
                 <p style={{ margin: 0, color: "var(--muted)", lineHeight: 1.65 }}>
                   Thank you, <strong>{submittedQuote.name}</strong>. Your {submittedQuote.service} request is
-                  now logged in our dashboard
-                  {submittedQuote.promoKey ? ` with code ${submittedQuote.promoKey}` : ""}. We&apos;ll reach
-                  out via <strong>{submittedQuote.preferredChannel}</strong>.
+                  {submittedQuote.stored ? "saved in our dashboard." : "prepared, not sent or stored."} {submittedQuote.promoKey ? `Code: ${submittedQuote.promoKey}.` : ""} Review the message before continuing on WhatsApp.
                 </p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginTop: "6px" }}>
                   <a
@@ -230,7 +232,7 @@ export default function QuoteRequestSection() {
                   </label>
 
                   <label>
-                    Email address
+                    Email address (optional)
                     <input
                       name="email"
                       type="email"
@@ -238,7 +240,6 @@ export default function QuoteRequestSection() {
                       placeholder="jane@company.com"
                       value={form.email}
                       onChange={handleChange}
-                      required
                     />
                   </label>
 
@@ -331,7 +332,7 @@ export default function QuoteRequestSection() {
 
                   <div className="full-width" style={{ display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center" }}>
                     <button type="submit" className="btn btn-primary" disabled={submitting}>
-                      {submitting ? "Sending request..." : "Send quote request"}
+                      {submitting ? "Preparing..." : "Prepare quote request"}
                       <ArrowRight size={15} />
                     </button>
                   </div>

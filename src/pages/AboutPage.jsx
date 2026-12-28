@@ -178,7 +178,7 @@ function AboutPage() {
                 LinkedIn
               </a>
               <a
-                href="https://github.com/kevin10x"
+                href="https://github.com/kevin-10x"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-secondary"

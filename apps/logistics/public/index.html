@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A service scaffold for logistics operations.">
+  <title>Hauzral Logistics | Service Preview</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main>
+    <header>Hauzral Technologies / Logistics</header>
+    <span class="tag">Public service preview</span>
+    <h1>A service scaffold for logistics operations.</h1>
+    <p class="lead">Hauzral Logistics is an early integration surface for routes, dispatch and inventory workflows. This deployment only exposes read-only service metadata and health status; it is not connected to live fleet or inventory records.</p>
+    <section class="cards" aria-label="Service areas">
+      <article class="card"><h2>Routes</h2><p>Service boundary for routing workflows.</p></article>
+      <article class="card"><h2>Dispatch</h2><p>Service boundary for dispatch operations.</p></article>
+      <article class="card"><h2>Inventory</h2><p>Service boundary for inventory workflows.</p></article>
+    </section>
+    <nav class="actions" aria-label="Read-only service endpoints">
+      <a href="/api/logistics/health">Check API health</a>
+      <a href="/api/logistics">View service metadata</a>
+    </nav>
+    <p class="notice">Do not submit order, delivery, location or other personal information. Live fleet management and authentication are not enabled on this public preview.</p>
+  </main>
+  <footer>Hauzral Technologies • Developer preview</footer>
+</body>
+</html>

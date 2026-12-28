@@ -1,0 +1,23 @@
+:root{--accent:#3976a3}
+*{box-sizing:border-box}
+:root{color-scheme:light dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172e2b;background:#f2f7f5}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column}
+main{width:min(100% - 40px,860px);margin:auto;padding:64px 0 40px}
+header{font-size:14px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:50px}
+.tag{display:inline-block;color:var(--accent);font-size:12px;font-weight:750;letter-spacing:.10em;text-transform:uppercase;background:#e3eee9;padding:8px 14px;border-radius:100px}
+h1{font-size:clamp(36px,7vw,64px);line-height:1.05;letter-spacing:-.045em;margin:22px 0 16px}
+h2{font-size:18px;margin:0 0 8px}
+p{line-height:1.65;margin:0 0 16px}
+.lead{font-size:clamp(17px,2vw,20px);max-width:700px;color:#405957}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:34px 0}
+.card{background:#fff;border:1px solid #d7e2df;border-radius:14px;padding:21px}
+.card p{color:#62736e;font-size:14px;margin:0}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}
+a{color:var(--accent);font-weight:650;text-decoration-thickness:1px;text-underline-offset:4px}
+.actions a{border:1px solid var(--accent);border-radius:9px;padding:12px 15px;text-decoration:none}
+.actions a:first-child{background:var(--accent);color:#fff}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.notice{margin:30px 0;padding:15px 19px;border-radius:8px;background:#e9f0ed;font-size:14px}
+footer{border-top:1px solid #cedad6;padding:22px 20px;color:#60746e;text-align:center;font-size:13px}
+@media(max-width:640px){main{padding-top:30px}.cards{grid-template-columns:1fr;gap:9px}header{margin-bottom:32px}}
+@media(prefers-color-scheme:dark){:root{background:#12201e;color:#e4f1ed}.lead,.card p,footer{color:#b0c4be}.card{background:#1d2f2b;border-color:#37504a}.notice,.tag{background:#243b34}.tag,header,a{color:#a5e6d3}.actions a{border-color:#81c3b0}.actions a:first-child{background:#81c3b0;color:#12201e}footer{border-color:#37504a}}

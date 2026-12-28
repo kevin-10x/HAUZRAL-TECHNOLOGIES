@@ -27,6 +27,7 @@ export default function AIWidget() {
   const sendMessage = async (overrideText) => {
     const userMsg = (overrideText ?? message).trim();
     if (!userMsg || loading) return;
+    if (userMsg.length > 500) return;
 
     setMessage("");
     setChat((prev) => [...prev, { role: "user", text: userMsg }]);
@@ -82,14 +83,14 @@ export default function AIWidget() {
           <motion.div
             className="ai-widget"
             role="dialog"
-            aria-label="Hauzral Concierge"
+            aria-label="Hauzral FAQ Concierge"
             initial={{ opacity: 0, y: 18, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.97 }}
             transition={{ duration: 0.32, ease: EDITORIAL_EASE }}
           >
             <div className="ai-widget-header">
-              <span>Hauzral Concierge</span>
+              <span>Hauzral FAQ Concierge</span>
               <button
                 type="button"
                 className="icon-btn"
@@ -105,7 +106,7 @@ export default function AIWidget() {
               {chat.length === 0 && (
                 <div style={{ display: "grid", gap: "10px", marginTop: "6px" }}>
                   <p style={{ margin: "0 0 4px", fontSize: "0.86rem", color: "var(--muted)", textAlign: "center" }}>
-                    Ask about Hauzral services, portfolio highlights, or starting a project.
+                    This automated FAQ guide answers common questions without using a live AI provider. Ask about services, the portfolio, or starting a project.
                   </p>
                   {QUICK_PROMPTS.map((prompt) => (
                     <button
@@ -159,6 +160,7 @@ export default function AIWidget() {
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Ask about services or projects..."
+                maxLength={500}
                 onKeyDown={(e) => e.key === "Enter" && sendMessage()}
               />
               <button

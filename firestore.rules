@@ -50,6 +50,20 @@ service cloud.firestore {
       return val in ['Discovery', 'Planning', 'Design', 'Development', 'Testing', 'Deployment'];
     }
 
+    function isValidStage(s, name) {
+      return s is map && s.keys().hasAll(['name', 'description', 'status', 'updatedAt'])
+        && s.keys().hasOnly(['name', 'description', 'status', 'updatedAt', 'note', 'deliverableUrl'])
+        && s.name == name && s.description is string && s.description.size() <= 300
+        && s.status in ['Queued', 'In progress', 'Completed', 'Blocked']
+        && s.updatedAt is string && s.updatedAt.size() <= 40
+        && (!('note' in s) || (s.note is string && s.note.size() <= 3000))
+        && (!('deliverableUrl' in s) || (s.deliverableUrl is string && s.deliverableUrl.size() <= 1500 && s.deliverableUrl.matches('^https?://[^\\s]+$')));
+    }
+
+    function isInitialStage(s, status) {
+      return s.status == status && !('note' in s) && !('deliverableUrl' in s);
+    }
+
     function isValidProject(data) {
       return data.keys().hasAll(['ownerId', 'clientName', 'clientEmail', 'title', 'summary', 'stageStatus', 'stages', 'createdAt', 'updatedAt'])
         && data.keys().hasOnly(['ownerId', 'clientName', 'clientEmail', 'company', 'title', 'summary', 'budget', 'timeline', 'requirements', 'stageStatus', 'stages', 'createdAt', 'updatedAt'])
@@ -63,7 +77,13 @@ service cloud.firestore {
         && (!('timeline' in data) || (data.timeline is string && data.timeline.size() <= 100))
         && (!('requirements' in data) || (data.requirements is string && data.requirements.size() <= 3000))
         && isValidStageStatus(data.stageStatus)
-        && data.stages is list && data.stages.size() == 6 && data.stages[0] is map
+        && data.stages is list && data.stages.size() == 6
+        && isValidStage(data.stages[0], 'Discovery')
+        && isValidStage(data.stages[1], 'Planning')
+        && isValidStage(data.stages[2], 'Design')
+        && isValidStage(data.stages[3], 'Development')
+        && isValidStage(data.stages[4], 'Testing')
+        && isValidStage(data.stages[5], 'Deployment')
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -85,23 +105,24 @@ service cloud.firestore {
 
     // Startup connection probe
     match /test/connection {
-      allow get: if true;
+      allow get: if false;
       allow list, write: if false;
     }
 
     // Admin registry — strictly read-only for matching UID
     match /admins/{adminId} {
-      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow get: if isVerified() && isValidId(adminId) && request.auth.uid == adminId;
       allow list, create, update, delete: if false;
     }
 
     // User profiles — PII isolated to owner or admin
     match /users/{userId} {
-      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow get: if isVerified() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
       allow list: if isAdmin();
       allow create: if isVerified() && isValidId(userId)
         && request.auth.uid == userId
         && isValidUserProfile(incoming(), userId)
+        && incoming().email == request.auth.token.email.lower()
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
       allow update: if isVerified() && isValidId(userId)
@@ -116,12 +137,19 @@ service cloud.firestore {
 
     // Client projects — owner & admin access with strict stage/update partitioning
     match /projects/{projectId} {
-      allow get: if isSignedIn() && isValidId(projectId) && (existing().ownerId == request.auth.uid || isAdmin());
-      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow get: if isVerified() && isValidId(projectId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
       allow create: if isVerified() && isValidId(projectId)
         && isValidProject(incoming())
         && incoming().ownerId == request.auth.uid
+        && incoming().clientEmail == request.auth.token.email.lower()
         && incoming().stageStatus == 'Discovery'
+        && isInitialStage(incoming().stages[0], 'In progress')
+        && isInitialStage(incoming().stages[1], 'Queued')
+        && isInitialStage(incoming().stages[2], 'Queued')
+        && isInitialStage(incoming().stages[3], 'Queued')
+        && isInitialStage(incoming().stages[4], 'Queued')
+        && isInitialStage(incoming().stages[5], 'Queued')
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
       allow update: if isVerified() && isValidId(projectId)
@@ -138,14 +166,17 @@ service cloud.firestore {
       allow delete: if isVerified() && isValidId(projectId) && (existing().ownerId == request.auth.uid || isAdmin());
     }
 
-    // Public contact inquiries — anyone can submit, only admins can read/manage
+    // Verified clients may save their own contact inquiry; anonymous visitors use WhatsApp.
     match /contacts/{contactId} {
-      allow create: if isValidId(contactId)
+      allow create: if isVerified() && isValidId(contactId)
         && isValidContact(incoming())
+        && incoming().email == request.auth.token.email.lower()
         && incoming().createdAt == request.time;
       allow get: if isAdmin() && isValidId(contactId);
       allow list: if isAdmin();
-      allow update, delete: if isAdmin() && isValidId(contactId);
+      allow update: if isAdmin() && isValidId(contactId) && isValidContact(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['message']);
+      allow delete: if isAdmin() && isValidId(contactId);
     }
   }
 }

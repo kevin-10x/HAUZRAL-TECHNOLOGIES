@@ -1,14 +1,13 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
-import { doc, getDocFromServer, getFirestore } from "firebase/firestore";
-import firebaseConfig from "../../firebase-applet-config.json";
+import { getFirestore } from "firebase/firestore";
 
-const app = initializeApp(firebaseConfig);
-
-// Pass firestoreDatabaseId explicitly for AI Studio Enterprise Firestore instances
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
-export const auth = getAuth(app);
-export const googleProvider = new GoogleAuthProvider();
+const config = __HAUZRAL_FIREBASE_CONFIG__;
+export const FIREBASE_ENABLED = Boolean(config);
+const app = config ? initializeApp(config) : null;
+export const db = app ? getFirestore(app, config.firestoreDatabaseId) : null;
+export const auth = app ? getAuth(app) : null;
+export const googleProvider = app ? new GoogleAuthProvider() : null;
 
 export const ADMIN_EMAIL = "kipkoechkev6@gmail.com";
 
@@ -21,39 +20,11 @@ export const OperationType = {
   WRITE: "write",
 };
 
-export function handleFirestoreError(error, operationType, path) {
-  const errInfo = {
-    error: error instanceof Error ? error.message : String(error),
-    authInfo: {
-      userId: auth.currentUser?.uid ?? null,
-      email: auth.currentUser?.email ?? null,
-      emailVerified: auth.currentUser?.emailVerified ?? null,
-      isAnonymous: auth.currentUser?.isAnonymous ?? null,
-      tenantId: auth.currentUser?.tenantId ?? null,
-      providerInfo:
-        auth.currentUser?.providerData?.map((provider) => ({
-          providerId: provider.providerId,
-          email: provider.email,
-        })) || [],
-    },
-    operationType,
-    path,
-  };
-  console.error("Firestore Error: ", JSON.stringify(errInfo));
-  throw new Error(JSON.stringify(errInfo));
+// Do not log account identifiers, email addresses, provider data, or document content.
+export function handleFirestoreError(_error, operationType, _path) {
+  console.warn(`Firestore ${operationType} failed.`);
+  throw new Error("The workspace request could not be completed.");
 }
-
-export async function testConnection() {
-  try {
-    await getDocFromServer(doc(db, "test", "connection"));
-  } catch (error) {
-    if (error instanceof Error && error.message.includes("the client is offline")) {
-      console.error("Please check your Firebase configuration.");
-    }
-  }
-}
-
-testConnection();
 
 export function buildDefaultStages() {
   const now = new Date().toISOString();

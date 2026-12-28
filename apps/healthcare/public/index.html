@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A service scaffold for healthcare operations.">
+  <title>Hauzral Healthcare | Service Preview</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main>
+    <header>Hauzral Technologies / Healthcare</header>
+    <span class="tag">Public service preview</span>
+    <h1>A service scaffold for healthcare operations.</h1>
+    <p class="lead">Hauzral Healthcare is an early integration surface for appointment, records and billing workflows. This deployment only exposes read-only service metadata and health status; it does not handle patient information.</p>
+    <section class="cards" aria-label="Service areas">
+      <article class="card"><h2>Appointments</h2><p>Service boundary for scheduling workflows.</p></article>
+      <article class="card"><h2>Records</h2><p>Service boundary for record management.</p></article>
+      <article class="card"><h2>Billing</h2><p>Service boundary for billing operations.</p></article>
+    </section>
+    <nav class="actions" aria-label="Read-only service endpoints">
+      <a href="/api/healthcare/health">Check API health</a>
+      <a href="/api/healthcare">View service metadata</a>
+    </nav>
+    <p class="notice">Do not submit patient, clinical, payment or other personal information. Live healthcare functions and authentication are not enabled on this public preview.</p>
+  </main>
+  <footer>Hauzral Technologies • Developer preview</footer>
+</body>
+</html>

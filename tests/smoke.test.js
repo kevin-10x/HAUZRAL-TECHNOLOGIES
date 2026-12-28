@@ -10,7 +10,7 @@ test('project metadata is present', () => {
 });
 
 test('portfolio project list includes public live links', () => {
-  const source = fs.readFileSync(new URL('../src/components/ProjectsSection.jsx', import.meta.url), 'utf8');
+  const source = fs.readFileSync(new URL('../src/data/projects.js', import.meta.url), 'utf8');
   assert.match(source, /https:\/\/hauzral-technologies\.vercel\.app\//);
   assert.match(source, /https:\/\/github\.com\/kevin-10x\/HAUZRAL-TECHNOLOGIES/);
   assert.match(source, /https:\/\/logistics-web-alpha\.vercel\.app\//);

@@ -3,6 +3,7 @@ import { onAuthStateChanged, signInWithPopup, signOut } from "firebase/auth";
 import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 import {
   ADMIN_EMAIL,
+  FIREBASE_ENABLED,
   auth,
   db,
   googleProvider,
@@ -17,7 +18,7 @@ export function useAuth() {
 }
 
 async function resolveIsAdmin(firebaseUser) {
-  if (!firebaseUser) return false;
+  if (!firebaseUser?.emailVerified) return false;
   if (
     firebaseUser.emailVerified &&
     firebaseUser.email?.toLowerCase() === ADMIN_EMAIL
@@ -79,9 +80,14 @@ export function AuthProvider({ children }) {
   const [authReady, setAuthReady] = useState(false);
 
   useEffect(() => {
+    if (!FIREBASE_ENABLED) { setAuthReady(true); return; }
+    let generation = 0;
     const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
-      setFirebaseUser(nextUser);
-      if (!nextUser) {
+      const current = ++generation;
+      setFirebaseUser(nextUser?.emailVerified ? nextUser : null);
+      setUser(null);
+      setAuthReady(false);
+      if (!nextUser?.emailVerified) {
         setUser(null);
         setAuthReady(true);
         return;
@@ -95,6 +101,7 @@ export function AuthProvider({ children }) {
         console.warn("Profile sync skipped:", err instanceof Error ? err.message : err);
       }
 
+      if (current !== generation) return;
       setUser({
         uid: nextUser.uid,
         name: profile?.name || nextUser.displayName || nextUser.email?.split("@")[0] || "Client",
@@ -109,12 +116,14 @@ export function AuthProvider({ children }) {
       setAuthReady(true);
     });
 
-    return () => unsubscribe();
+    return () => { generation++; unsubscribe(); };
   }, []);
 
   const signInWithGoogle = useCallback(async (extraProfile = {}) => {
+    if (!FIREBASE_ENABLED) throw new Error("Portal sign-in is temporarily unavailable. Please contact Hauzral.");
     const cred = await signInWithPopup(auth, googleProvider);
     const nextUser = cred.user;
+    if (!nextUser.emailVerified) { await signOut(auth); throw new Error("Please verify your Google email before signing in."); }
     const admin = await resolveIsAdmin(nextUser);
     let profile = null;
     try {
@@ -133,12 +142,13 @@ export function AuthProvider({ children }) {
       emailVerified: nextUser.emailVerified,
       role: admin ? "admin" : "client",
     };
+    if (auth.currentUser?.uid !== nextUser.uid) throw new Error("The sign-in session changed. Please try again.");
     setUser(hydrated);
     return hydrated;
   }, []);
 
   const logout = useCallback(async () => {
-    await signOut(auth);
+    if (auth) await signOut(auth);
     setUser(null);
     setFirebaseUser(null);
   }, []);
@@ -152,6 +162,7 @@ export function AuthProvider({ children }) {
       value={{
         user,
         firebaseUser,
+        isAvailable: FIREBASE_ENABLED,
         authReady,
         signInWithGoogle,
         logout,

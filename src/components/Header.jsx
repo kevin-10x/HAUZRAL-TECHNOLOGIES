@@ -16,7 +16,7 @@ const navItems = [
 
 function Header() {
   const { isDark, toggleTheme } = useTheme();
-  const { isLoggedIn, isAdmin, logout } = useAuth();
+  const { isLoggedIn, isAdmin, logout, isAvailable } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -81,11 +81,11 @@ function Header() {
             </Link>
           ) : (
             <Link
-              to="/login"
+              to={isAvailable ? "/login" : "/contact"}
               className="btn btn-primary desktop-only"
               style={{ padding: "10px 20px", fontSize: "0.86rem" }}
             >
-              Sign in
+              {isAvailable ? "Sign in" : "Start a project"}
             </Link>
           )}
 
@@ -137,7 +137,7 @@ function Header() {
                 </button>
               </>
             )}
-            {!isLoggedIn && (
+            {!isLoggedIn && isAvailable && (
               <div style={{ display: "flex", gap: "10px", marginTop: "8px" }}>
                 <Link to="/login" className="btn btn-primary" onClick={() => setMenuOpen(false)}>
                   Sign in

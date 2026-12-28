@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { ArrowUpRight, Tag } from "lucide-react";
-import { db, handleFirestoreError, OperationType } from "../lib/firebase";
+import { auth, FIREBASE_ENABLED, db, handleFirestoreError, OperationType } from "../lib/firebase";
 import {
   BUDGET_OPTIONS,
   buildWhatsAppUrl,
@@ -67,11 +67,11 @@ function ContactPage() {
     const budget = form.budget || BUDGET_OPTIONS[0];
     const rawMsg = form.message.trim();
 
-    if (!name || !email || !rawMsg) {
-      setStatus({ type: "error", text: "Please fill in your name, email, and project details." });
+    if (!name || !rawMsg) {
+      setStatus({ type: "error", text: "Please fill in your name and project details." });
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setStatus({ type: "error", text: "Please enter a valid email address." });
       return;
     }
@@ -97,8 +97,9 @@ function ContactPage() {
     const inquiryId = generateInquiryId();
     const path = `contacts/${inquiryId}`;
 
+    const canStore = FIREBASE_ENABLED && auth?.currentUser?.emailVerified && email === auth.currentUser.email?.toLowerCase();
     try {
-      await setDoc(doc(db, "contacts", inquiryId), {
+      if (canStore) await setDoc(doc(db, "contacts", inquiryId), {
         name,
         email,
         serviceType: service,
@@ -110,13 +111,12 @@ function ContactPage() {
         name,
         service,
         budget,
+        message: ["Hi Hauzral Technologies, I would like to enquire. [Source: Contact form]", `Name: ${name}`, email ? `Email: ${email}` : "", phone ? `Phone: ${phone}` : "", `Service: ${service}`, `Preferred reply: ${preferredChannel}`, `Budget: ${budget}`, promoBenefit ? `Promo: ${promoKey}` : "", `Details: ${rawMsg.slice(0, 1600)}`].filter(Boolean).join("\n"),
         promoCode: promoBenefit ? promoKey : "",
       });
       setStatus({
         type: "success",
-        text: promoBenefit
-          ? `Enquiry saved with ${promoKey} (${promoBenefit}). Our team will follow up via ${preferredChannel.toLowerCase()}.`
-          : `Your enquiry has been saved. Our team will follow up via ${preferredChannel.toLowerCase()}.`,
+        text: canStore ? "Your enquiry is saved. You can also review and send the WhatsApp message." : "Your message is ready. Nothing has been sent or stored. Continue on WhatsApp to review and send.",
       });
       setForm({
         name: "",
@@ -161,7 +161,8 @@ function ContactPage() {
       <div className="split-section">
         <EditorialReveal delay={0.06}>
           <article className="info-card">
-            <h3>Send a project inquiry</h3>
+            <h3>Prepare a project enquiry</h3>
+            <p>Review and send your message on WhatsApp. {FIREBASE_ENABLED && "Signed-in clients using their verified email can also save the enquiry."}</p>
             <form onSubmit={handleSubmit} className="form-grid" style={{ marginTop: "20px" }} noValidate>
               <label>
                 Your name
@@ -177,7 +178,7 @@ function ContactPage() {
               </label>
 
               <label>
-                Email address
+                Email address (optional)
                 <input
                   name="email"
                   type="email"
@@ -185,7 +186,6 @@ function ContactPage() {
                   placeholder="jane@company.com"
                   value={form.email}
                   onChange={handleChange}
-                  required
                 />
               </label>
 
@@ -278,7 +278,7 @@ function ContactPage() {
 
               <div className="full-width" style={{ display: "flex", alignItems: "center", gap: "16px", flexWrap: "wrap" }}>
                 <button className="btn btn-primary" type="submit" disabled={submitting}>
-                  {submitting ? "Sending inquiry..." : promoBenefit ? `Send with ${promoKey}` : "Send inquiry"}
+                  {submitting ? "Preparing..." : promoBenefit ? `Prepare with ${promoKey}` : "Prepare enquiry"}
                 </button>
                 <span className="mono" style={{ fontSize: "0.78rem", color: "var(--muted)" }}>
                   {form.message.trim().length} / 20 min chars
@@ -303,7 +303,7 @@ function ContactPage() {
                   <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
                     <WhatsAppLinkButton
                       label="Continue on WhatsApp"
-                      message={`Hi Hauzral Technologies, I'm ${lastSubmitted.name}. I just submitted an enquiry for ${lastSubmitted.service}${lastSubmitted.budget !== "Not sure yet" ? ` (${lastSubmitted.budget})` : ""}${lastSubmitted.promoCode ? ` with code ${lastSubmitted.promoCode}` : ""}.`}
+                      message={lastSubmitted.message}
                       style={{ fontSize: "0.86rem", padding: "10px 16px" }}
                     />
                   </div>

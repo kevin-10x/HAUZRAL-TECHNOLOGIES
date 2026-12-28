@@ -19,7 +19,7 @@ import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import AuthCallbackPage from "./pages/AuthCallbackPage";
 import { ThemeProvider } from "./components/ThemeProvider";
-import { AuthProvider } from "./context/AuthContext";
+import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { PageTransition, ScrollProgressLine } from "./components/MotionPrimitives";
 import FloatingWhatsApp from "./components/WhatsAppButton.jsx";
@@ -42,6 +42,11 @@ function ScrollToTop() {
 
 function AppRoutes() {
   const location = useLocation();
+  const { isAvailable } = useAuth();
+  const protectedRoutes = ["/login", "/signup", "/auth-callback", "/client-portal", "/admin", "/logout"];
+  if (!isAvailable && protectedRoutes.includes(location.pathname.replace(/\/$/, ""))) {
+    return <section className="section"><p className="eyebrow">Workspace</p><h2>Portal temporarily unavailable</h2><p className="section-lead">Client account access will reopen after the security configuration is verified. You can still request a quote or contact the team.</p><Link className="btn btn-primary" to="/contact">Contact Hauzral</Link></section>;
+  }
 
   return (
     <AnimatePresence mode="wait">

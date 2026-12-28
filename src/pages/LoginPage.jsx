@@ -32,8 +32,6 @@ export default function LoginPage() {
       setError(
         err?.code === "auth/popup-closed-by-user"
           ? "Sign-in was cancelled. Please try again."
-          : err instanceof Error
-          ? err.message
           : "Sign-in failed. Please try again."
       );
     } finally {

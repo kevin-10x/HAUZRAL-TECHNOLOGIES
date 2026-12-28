@@ -54,8 +54,6 @@ export default function SignupPage() {
       setError(
         err?.code === "auth/popup-closed-by-user"
           ? "Sign-up was cancelled. Please try again."
-          : err instanceof Error
-          ? err.message
           : "Could not complete sign-up."
       );
     } finally {
