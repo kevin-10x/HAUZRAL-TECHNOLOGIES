@@ -3,23 +3,16 @@ import { Link, useLocation } from "react-router-dom";
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { ArrowUpRight, Tag } from "lucide-react";
 import { db, handleFirestoreError, OperationType } from "../lib/firebase";
+import {
+  BUDGET_OPTIONS,
+  buildWhatsAppUrl,
+  serializeEnquiryMessage,
+  SERVICE_OPTIONS,
+  VALID_PROMOS,
+  WHATSAPP_DISPLAY,
+} from "../lib/enquiry";
+import { WhatsAppLinkButton } from "../components/WhatsAppButton";
 import { EditorialReveal } from "../components/MotionPrimitives";
-
-const SERVICE_OPTIONS = [
-  "Web Development",
-  "System Development",
-  "AI Development",
-  "Data Science",
-  "Data Analysis",
-  "Cybersecurity",
-];
-
-const VALID_PROMOS = {
-  HAUZRAL20: "20% off first project",
-  LAUNCH15: "15% off Starter Launch",
-  BUNDLE25: "25% off Web + AI bundle",
-  STARTUP10: "10% off student & startup rate",
-};
 
 function generateInquiryId() {
   return `inq_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
@@ -30,11 +23,15 @@ function ContactPage() {
   const [form, setForm] = useState({
     name: "",
     email: "",
+    phone: "",
+    preferredChannel: "Email",
     service: SERVICE_OPTIONS[0],
+    budget: BUDGET_OPTIONS[0],
     promoCode: "",
     message: "",
   });
   const [status, setStatus] = useState({ type: "", text: "" });
+  const [lastSubmitted, setLastSubmitted] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -64,13 +61,11 @@ function ContactPage() {
     e.preventDefault();
     const name = form.name.trim().slice(0, 120);
     const email = form.email.trim().toLowerCase().slice(0, 200);
+    const phone = form.phone.trim().slice(0, 40);
+    const preferredChannel = form.preferredChannel || "Email";
     const service = form.service.slice(0, 80);
+    const budget = form.budget || BUDGET_OPTIONS[0];
     const rawMsg = form.message.trim();
-    const withPromo =
-      promoBenefit && !rawMsg.toUpperCase().includes(promoKey)
-        ? `[Promo: ${promoKey} — ${promoBenefit}]\n${rawMsg}`
-        : rawMsg;
-    const bodyText = withPromo.slice(0, 4000);
 
     if (!name || !email || !rawMsg) {
       setStatus({ type: "error", text: "Please fill in your name, email, and project details." });
@@ -80,13 +75,24 @@ function ContactPage() {
       setStatus({ type: "error", text: "Please enter a valid email address." });
       return;
     }
-    if (bodyText.length < 20) {
+    if (rawMsg.length < 20) {
       setStatus({ type: "error", text: "Please share at least 20 characters about your project." });
       return;
     }
 
+    const bodyText = serializeEnquiryMessage({
+      source: "Contact Form",
+      status: "New",
+      phone,
+      preferredChannel,
+      budget,
+      promoCode: promoBenefit ? promoKey : "",
+      body: rawMsg,
+    });
+
     setSubmitting(true);
     setStatus({ type: "", text: "" });
+    setLastSubmitted(null);
 
     const inquiryId = generateInquiryId();
     const path = `contacts/${inquiryId}`;
@@ -100,13 +106,28 @@ function ContactPage() {
         createdAt: serverTimestamp(),
       });
 
+      setLastSubmitted({
+        name,
+        service,
+        budget,
+        promoCode: promoBenefit ? promoKey : "",
+      });
       setStatus({
         type: "success",
         text: promoBenefit
-          ? `Inquiry saved with ${promoKey} (${promoBenefit}). Our team will respond shortly.`
-          : "Your inquiry has been saved. Our team will respond shortly.",
+          ? `Enquiry saved with ${promoKey} (${promoBenefit}). Our team will follow up via ${preferredChannel.toLowerCase()}.`
+          : `Your enquiry has been saved. Our team will follow up via ${preferredChannel.toLowerCase()}.`,
       });
-      setForm({ name: "", email: "", service: SERVICE_OPTIONS[0], promoCode: "", message: "" });
+      setForm({
+        name: "",
+        email: "",
+        phone: "",
+        preferredChannel: "Email",
+        service: SERVICE_OPTIONS[0],
+        budget: BUDGET_OPTIONS[0],
+        promoCode: "",
+        message: "",
+      });
     } catch (err) {
       try {
         handleFirestoreError(err, OperationType.CREATE, path);
@@ -169,6 +190,27 @@ function ContactPage() {
               </label>
 
               <label>
+                WhatsApp / Phone (optional)
+                <input
+                  name="phone"
+                  type="tel"
+                  maxLength={40}
+                  placeholder="+254 7XX XXX XXX"
+                  value={form.phone}
+                  onChange={handleChange}
+                />
+              </label>
+
+              <label>
+                Preferred contact
+                <select name="preferredChannel" value={form.preferredChannel} onChange={handleChange}>
+                  <option value="Email">Email</option>
+                  <option value="WhatsApp">WhatsApp</option>
+                  <option value="Phone call">Phone call</option>
+                </select>
+              </label>
+
+              <label>
                 Primary service
                 <select name="service" value={form.service} onChange={handleChange}>
                   {SERVICE_OPTIONS.map((option) => (
@@ -180,6 +222,17 @@ function ContactPage() {
               </label>
 
               <label>
+                Estimated budget
+                <select name="budget" value={form.budget} onChange={handleChange}>
+                  {BUDGET_OPTIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="full-width">
                 Promo / discount code (optional)
                 <input
                   name="promoCode"
@@ -234,18 +287,28 @@ function ContactPage() {
             </form>
 
             {status.text && (
-              <p
-                role={status.type === "error" ? "alert" : "status"}
-                style={{
-                  marginTop: "14px",
-                  marginBottom: 0,
-                  fontWeight: 600,
-                  fontSize: "0.92rem",
-                  color: status.type === "error" ? "#b91c1c" : "var(--accent)",
-                }}
-              >
-                {status.text}
-              </p>
+              <div style={{ marginTop: "14px", display: "grid", gap: "12px" }}>
+                <p
+                  role={status.type === "error" ? "alert" : "status"}
+                  style={{
+                    margin: 0,
+                    fontWeight: 600,
+                    fontSize: "0.92rem",
+                    color: status.type === "error" ? "#b91c1c" : "var(--accent)",
+                  }}
+                >
+                  {status.text}
+                </p>
+                {status.type === "success" && lastSubmitted && (
+                  <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+                    <WhatsAppLinkButton
+                      label="Continue on WhatsApp"
+                      message={`Hi Hauzral Technologies, I'm ${lastSubmitted.name}. I just submitted an enquiry for ${lastSubmitted.service}${lastSubmitted.budget !== "Not sure yet" ? ` (${lastSubmitted.budget})` : ""}${lastSubmitted.promoCode ? ` with code ${lastSubmitted.promoCode}` : ""}.`}
+                      style={{ fontSize: "0.86rem", padding: "10px 16px" }}
+                    />
+                  </div>
+                )}
+              </div>
             )}
           </article>
         </EditorialReveal>
@@ -259,11 +322,18 @@ function ContactPage() {
                   hauzraladamae@gmail.com
                 </a>
               </p>
-              <p style={{ marginBottom: "6px" }}>
+              <p style={{ marginBottom: "10px" }}>
                 <a href="tel:+254716606232" className="mono" style={{ color: "var(--text)", textDecoration: "none", fontWeight: 500, fontSize: "0.9rem" }}>
-                  +254 716 606 232
+                  {WHATSAPP_DISPLAY}
                 </a>
               </p>
+              <div style={{ marginBottom: "12px" }}>
+                <WhatsAppLinkButton
+                  label="Chat on WhatsApp"
+                  message="Hi Hauzral Technologies, I'd like to discuss a project or ask for a quote."
+                  style={{ width: "100%", justifyContent: "center", fontSize: "0.88rem", padding: "11px 16px" }}
+                />
+              </div>
               <p className="mono" style={{ fontSize: "0.78rem", margin: 0 }}>Eldoret, Kenya · Mon – Sat, 8:00 AM – 6:00 PM EAT</p>
             </article>
 

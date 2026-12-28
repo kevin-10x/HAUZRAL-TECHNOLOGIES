@@ -21,8 +21,8 @@ const PROBLEMS = [
     ],
     timeline: "3 – 6 weeks",
     promo: "HAUZRAL20",
-    oldPrice: "$2,500",
-    newPrice: "$2,000",
+    oldPrice: "KES 65,000",
+    newPrice: "KES 52,000",
   },
   {
     id: "leads",
@@ -40,8 +40,8 @@ const PROBLEMS = [
     ],
     timeline: "2 – 4 weeks",
     promo: "LAUNCH15",
-    oldPrice: "$1,200",
-    newPrice: "$1,020",
+    oldPrice: "KES 30,000",
+    newPrice: "KES 25,500",
   },
   {
     id: "ai",
@@ -59,8 +59,8 @@ const PROBLEMS = [
     ],
     timeline: "3 – 6 weeks",
     promo: "BUNDLE25",
-    oldPrice: "$3,200",
-    newPrice: "$2,400",
+    oldPrice: "KES 80,000",
+    newPrice: "KES 60,000",
   },
   {
     id: "payments",
@@ -78,8 +78,8 @@ const PROBLEMS = [
     ],
     timeline: "4 – 7 weeks",
     promo: "HAUZRAL20",
-    oldPrice: "$3,000",
-    newPrice: "$2,400",
+    oldPrice: "KES 70,000",
+    newPrice: "KES 56,000",
   },
   {
     id: "data",
@@ -97,8 +97,8 @@ const PROBLEMS = [
     ],
     timeline: "2 – 4 weeks",
     promo: "LAUNCH15",
-    oldPrice: "$1,400",
-    newPrice: "$1,190",
+    oldPrice: "KES 20,000",
+    newPrice: "KES 17,000",
   },
   {
     id: "security",
@@ -116,8 +116,8 @@ const PROBLEMS = [
     ],
     timeline: "1 – 3 weeks",
     promo: "STARTUP10",
-    oldPrice: "$1,400",
-    newPrice: "$1,260",
+    oldPrice: "KES 25,000",
+    newPrice: "KES 22,500",
   },
 ];
 

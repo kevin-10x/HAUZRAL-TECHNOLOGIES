@@ -14,38 +14,38 @@ const PROMO_CODES = {
 };
 
 const BASE_SERVICES = [
-  { id: "Web Development", label: "Web Development", minUsd: 1200, maxUsd: 3500, weeks: 3 },
-  { id: "System Development", label: "System Development", minUsd: 2500, maxUsd: 6500, weeks: 6 },
-  { id: "AI Development", label: "AI Development", minUsd: 2200, maxUsd: 6000, weeks: 5 },
-  { id: "Data Science", label: "Data Science", minUsd: 1800, maxUsd: 5000, weeks: 4 },
-  { id: "Data Analysis", label: "Data Analysis", minUsd: 900, maxUsd: 2500, weeks: 2 },
-  { id: "Cybersecurity", label: "Cybersecurity", minUsd: 1400, maxUsd: 4000, weeks: 3 },
+  { id: "Web Development", label: "Web Development", minKes: 20000, maxKes: 45000, weeks: 2 },
+  { id: "System Development", label: "System Development", minKes: 55000, maxKes: 110000, weeks: 4 },
+  { id: "AI Development", label: "AI Development", minKes: 45000, maxKes: 95000, weeks: 3 },
+  { id: "Data Science", label: "Data Science", minKes: 35000, maxKes: 80000, weeks: 3 },
+  { id: "Data Analysis", label: "Data Analysis", minKes: 15000, maxKes: 35000, weeks: 2 },
+  { id: "Cybersecurity", label: "Cybersecurity", minKes: 25000, maxKes: 60000, weeks: 2 },
 ];
 
 const TIERS = [
   { id: "mvp", label: "Focused MVP", multiplier: 1, weekBonus: 0, note: "Core workflows ready to launch and validate." },
-  { id: "growth", label: "Growth Build", multiplier: 1.45, weekBonus: 2, note: "Full feature set with custom UX and polish." },
-  { id: "scale", label: "Enterprise Scale", multiplier: 2.1, weekBonus: 4, note: "Multi-role architecture, audits, and SLA handoff." },
+  { id: "growth", label: "Growth Build", multiplier: 1.4, weekBonus: 1, note: "Full feature set with custom UX and polish." },
+  { id: "scale", label: "Enterprise Scale", multiplier: 1.9, weekBonus: 3, note: "Multi-role architecture, audits, and SLA handoff." },
 ];
 
 const ADDONS = [
-  { id: "auth", label: "User auth & roles", cost: 450, weeks: 1 },
-  { id: "dashboard", label: "Analytics dashboard", cost: 650, weeks: 1 },
-  { id: "integrations", label: "Third-party API integrations", cost: 550, weeks: 1 },
-  { id: "support", label: "Post-launch support (30 days)", cost: 400, weeks: 0 },
+  { id: "auth", label: "User auth & roles", costKes: 8000, weeks: 1 },
+  { id: "dashboard", label: "Analytics dashboard", costKes: 12000, weeks: 1 },
+  { id: "integrations", label: "M-Pesa / API integrations", costKes: 10000, weeks: 1 },
+  { id: "support", label: "Post-launch support (30 days)", costKes: 7000, weeks: 0 },
 ];
 
-function formatMoney(usdAmount, currency) {
-  if (currency === "KES") {
-    const kes = Math.round((usdAmount * USD_TO_KES) / 500) * 500;
-    return `KES ${kes.toLocaleString()}`;
+function formatMoney(kesAmount, currency) {
+  if (currency === "USD") {
+    const usd = Math.round(kesAmount / USD_TO_KES / 5) * 5;
+    return `$${usd.toLocaleString()}`;
   }
-  return `$${usdAmount.toLocaleString()}`;
+  return `KES ${kesAmount.toLocaleString()}`;
 }
 
 export default function ProjectEstimator() {
   const navigate = useNavigate();
-  const [currency, setCurrency] = useState("USD");
+  const [currency, setCurrency] = useState("KES");
   const [serviceId, setServiceId] = useState(BASE_SERVICES[0].id);
   const [tierId, setTierId] = useState(TIERS[0].id);
   const [selectedAddons, setSelectedAddons] = useState([]);
@@ -66,29 +66,29 @@ export default function ProjectEstimator() {
     const tier = TIERS.find((t) => t.id === tierId) || TIERS[0];
     const addonCost = selectedAddons.reduce((sum, id) => {
       const found = ADDONS.find((a) => a.id === id);
-      return sum + (found ? found.cost : 0);
+      return sum + (found ? found.costKes : 0);
     }, 0);
     const addonWeeks = selectedAddons.reduce((sum, id) => {
       const found = ADDONS.find((a) => a.id === id);
       return sum + (found ? found.weeks : 0);
     }, 0);
 
-    const rawMinUsd = Math.round((base.minUsd * tier.multiplier + addonCost) / 50) * 50;
-    const rawMaxUsd = Math.round((base.maxUsd * tier.multiplier + addonCost) / 50) * 50;
+    const rawMinKes = Math.round((base.minKes * tier.multiplier + addonCost) / 500) * 500;
+    const rawMaxKes = Math.round((base.maxKes * tier.multiplier + addonCost) / 500) * 500;
     const discountPct = activePromo ? activePromo.percent : 0;
-    const minUsd = Math.round((rawMinUsd * (1 - discountPct / 100)) / 50) * 50;
-    const maxUsd = Math.round((rawMaxUsd * (1 - discountPct / 100)) / 50) * 50;
+    const minKes = Math.round((rawMinKes * (1 - discountPct / 100)) / 500) * 500;
+    const maxKes = Math.round((rawMaxKes * (1 - discountPct / 100)) / 500) * 500;
     const minWeeks = base.weeks + tier.weekBonus + addonWeeks;
     const maxWeeks = minWeeks + 2;
 
-    return { base, tier, rawMinUsd, rawMaxUsd, minUsd, maxUsd, discountPct, minWeeks, maxWeeks };
+    return { base, tier, rawMinKes, rawMaxKes, minKes, maxKes, discountPct, minWeeks, maxWeeks };
   }, [serviceId, tierId, selectedAddons, activePromo]);
 
   function buildSummary() {
     const addonNames = selectedAddons
       .map((id) => ADDONS.find((a) => a.id === id)?.label)
       .filter(Boolean);
-    const rangeLabel = `${formatMoney(estimate.minUsd, currency)} – ${formatMoney(estimate.maxUsd, currency)}`;
+    const rangeLabel = `${formatMoney(estimate.minKes, currency)} – ${formatMoney(estimate.maxKes, currency)}`;
     return [
       `Interested in ${estimate.base.label} (${estimate.tier.label}).`,
       addonNames.length ? `Requested add-ons: ${addonNames.join(", ")}.` : "",
@@ -143,7 +143,7 @@ export default function ProjectEstimator() {
               gap: "2px",
             }}
           >
-            {["USD", "KES"].map((code) => {
+            {["KES", "USD"].map((code) => {
               const active = currency === code;
               return (
                 <button
@@ -281,7 +281,7 @@ export default function ProjectEstimator() {
                     >
                       <span>{addon.label}</span>
                       <span className="mono" style={{ fontSize: "0.75rem", opacity: 0.85, flexShrink: 0 }}>
-                        +{formatMoney(addon.cost, currency)}
+                        +{formatMoney(addon.costKes, currency)}
                       </span>
                     </button>
                   );
@@ -302,7 +302,7 @@ export default function ProjectEstimator() {
               {activePromo && (
                 <div style={{ marginBottom: "4px" }}>
                   <span className="price-strike">
-                    {formatMoney(estimate.rawMinUsd, currency)} – {formatMoney(estimate.rawMaxUsd, currency)}
+                    {formatMoney(estimate.rawMinKes, currency)} – {formatMoney(estimate.rawMaxKes, currency)}
                   </span>
                 </div>
               )}
@@ -316,7 +316,7 @@ export default function ProjectEstimator() {
                   letterSpacing: "-0.02em",
                 }}
               >
-                {formatMoney(estimate.minUsd, currency)} – {formatMoney(estimate.maxUsd, currency)}
+                {formatMoney(estimate.minKes, currency)} – {formatMoney(estimate.maxKes, currency)}
               </h3>
 
               {activePromo ? (
@@ -388,8 +388,8 @@ export default function ProjectEstimator() {
                   <dt style={{ color: "var(--muted)" }}>Alternate currency</dt>
                   <dd className="mono" style={{ margin: 0, fontSize: "0.8rem", color: "var(--muted)" }}>
                     {currency === "USD"
-                      ? `${formatMoney(estimate.minUsd, "KES")} – ${formatMoney(estimate.maxUsd, "KES")}`
-                      : `${formatMoney(estimate.minUsd, "USD")} – ${formatMoney(estimate.maxUsd, "USD")}`}
+                      ? `${formatMoney(estimate.minKes, "KES")} – ${formatMoney(estimate.maxKes, "KES")}`
+                      : `${formatMoney(estimate.minKes, "USD")} – ${formatMoney(estimate.maxKes, "USD")}`}
                   </dd>
                 </div>
               </dl>
@@ -405,7 +405,7 @@ export default function ProjectEstimator() {
                 {copied ? "Copied estimate summary" : "Copy estimate summary"}
               </button>
               <p style={{ margin: 0, fontSize: "0.76rem", color: "var(--muted)", textAlign: "center" }}>
-                Non-binding estimate{currency === "KES" ? ` · Indicative rate 1 USD ≈ ${USD_TO_KES} KES` : ""}. Final quote confirmed after discovery.
+                Non-binding estimate{currency === "USD" ? ` · Indicative rate 1 USD ≈ ${USD_TO_KES} KES` : " · M-Pesa & bank payments accepted"}. Final quote confirmed after discovery.
               </p>
             </div>
           </article>

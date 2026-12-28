@@ -22,6 +22,7 @@ import { ThemeProvider } from "./components/ThemeProvider";
 import { AuthProvider } from "./context/AuthContext";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { PageTransition, ScrollProgressLine } from "./components/MotionPrimitives";
+import FloatingWhatsApp from "./components/WhatsAppButton.jsx";
 import AIWidget from "./components/Widget.jsx";
 
 function ScrollToTop() {
@@ -96,7 +97,8 @@ function App() {
               </main>
               <Footer />
             </div>
-            {/* Global floating AI concierge — rendered outside page-shell so it stays anchored */}
+            {/* Global floating WhatsApp & AI concierge — anchored on opposite sides */}
+            <FloatingWhatsApp />
             <AIWidget />
           </MotionConfig>
         </ThemeProvider>

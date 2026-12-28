@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { EditorialReveal } from "./MotionPrimitives";
+import { WhatsAppLinkButton } from "./WhatsAppButton";
 
 function Footer() {
   const { isLoggedIn, isAdmin, logout } = useAuth();
@@ -20,14 +21,18 @@ function Footer() {
               From strategy and interface craft to full-stack systems and AI workflows, we partner
               with ambitious teams from first sketch to launch.
             </p>
-            <div style={{ display: "flex", gap: "20px", flexWrap: "wrap", marginTop: "24px", alignItems: "center" }}>
+            <div style={{ display: "flex", gap: "14px", flexWrap: "wrap", marginTop: "24px", alignItems: "center" }}>
               <Link to="/contact" className="btn btn-primary">
-                Start a conversation <ArrowUpRight size={16} />
+                Request a quote <ArrowUpRight size={16} />
               </Link>
+              <WhatsAppLinkButton
+                message="Hi Hauzral Technologies, I'd like to chat about a project."
+                label="Chat on WhatsApp"
+              />
               <a
                 href="mailto:hauzraladamae@gmail.com"
                 className="mono"
-                style={{ fontSize: "0.86rem", textDecoration: "none", color: "var(--text)" }}
+                style={{ fontSize: "0.84rem", textDecoration: "none", color: "var(--text)" }}
               >
                 hauzraladamae@gmail.com
               </a>

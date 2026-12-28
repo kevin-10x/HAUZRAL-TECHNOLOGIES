@@ -34,6 +34,7 @@ export const CURATED_PROJECTS = [
     year: "2026",
     stack: "React · TypeScript · FastAPI · PostgreSQL · AI Agents",
     text: "Engineering design platform that turns software ideas into clear, professional specifications with collaborative AI agents.",
+    live: "https://hauzral-technologies.southafricanorth.cloudapp.azure.com/zral/login",
     repo: "https://github.com/kevin-10x/ZRAL-AI",
     featured: true,
     challenge: "Teams and founders lose weeks turning raw product ideas into unambiguous technical specifications and architecture plans.",

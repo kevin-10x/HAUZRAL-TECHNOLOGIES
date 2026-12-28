@@ -10,17 +10,17 @@ const PACKAGES = [
   {
     id: "starter",
     name: "Starter Launch",
-    tagline: "Best for new brands, professionals & fast launches",
+    tagline: "Best for local businesses, professionals & fast launches",
     service: "Web Development",
     code: "LAUNCH15",
     discountLabel: "15% off launch offer",
-    oldUsd: 1200,
-    newUsd: 1020,
+    oldKes: 30000,
+    newKes: 25500,
     timeline: "2 – 3 weeks",
     features: [
       "Custom responsive website (up to 5 pages)",
       "Mobile-first UX & SEO essentials",
-      "Direct contact & inquiry capture form",
+      "Direct contact, WhatsApp & inquiry capture",
       "Free discovery & launch handoff",
     ],
   },
@@ -31,9 +31,9 @@ const PACKAGES = [
     service: "System Development",
     code: "HAUZRAL20",
     discountLabel: "20% off first project",
-    oldUsd: 3200,
-    newUsd: 2560,
-    timeline: "4 – 6 weeks",
+    oldKes: 75000,
+    newKes: 60000,
+    timeline: "3 – 5 weeks",
     featured: true,
     features: [
       "Full-stack web app, portal, or POS/CRM system",
@@ -49,9 +49,9 @@ const PACKAGES = [
     service: "AI Development",
     code: "BUNDLE25",
     discountLabel: "25% off Web + AI bundle",
-    oldUsd: 5600,
-    newUsd: 4200,
-    timeline: "5 – 8 weeks",
+    oldKes: 140000,
+    newKes: 105000,
+    timeline: "4 – 7 weeks",
     features: [
       "Custom AI agent or LLM workflow (Zral AI grade)",
       "FastAPI/Node.js backend & scalable database",
@@ -68,16 +68,16 @@ const EXTRA_PERKS = [
   { code: "STARTUP10", label: "10% off students & startups" },
 ];
 
-function formatCurrency(usd, currency) {
-  if (currency === "KES") {
-    const kes = Math.round((usd * USD_TO_KES) / 500) * 500;
-    return `KES ${kes.toLocaleString()}`;
+function formatCurrency(kes, currency) {
+  if (currency === "USD") {
+    const usd = Math.round(kes / USD_TO_KES / 5) * 5;
+    return `$${usd.toLocaleString()}`;
   }
-  return `$${usd.toLocaleString()}`;
+  return `KES ${kes.toLocaleString()}`;
 }
 
 export default function OffersSection() {
-  const [currency, setCurrency] = useState("USD");
+  const [currency, setCurrency] = useState("KES");
   const [copiedCode, setCopiedCode] = useState("");
 
   async function handleCopy(code) {
@@ -113,7 +113,7 @@ export default function OffersSection() {
               gap: "2px",
             }}
           >
-            {["USD", "KES"].map((code) => {
+            {["KES", "USD"].map((code) => {
               const active = currency === code;
               return (
                 <button
@@ -158,7 +158,7 @@ export default function OffersSection() {
 
       <div className="pricing-grid">
         {PACKAGES.map((pkg, idx) => {
-          const savedUsd = pkg.oldUsd - pkg.newUsd;
+          const savedKes = pkg.oldKes - pkg.newKes;
           return (
             <EditorialReveal key={pkg.id} delay={idx * 0.06} y={18}>
               <article
@@ -183,11 +183,11 @@ export default function OffersSection() {
                   </p>
 
                   <div style={{ marginBottom: "6px" }}>
-                    <span className="price-strike">{formatCurrency(pkg.oldUsd, currency)}</span>
+                    <span className="price-strike">{formatCurrency(pkg.oldKes, currency)}</span>
                   </div>
-                  <div className="price-main">{formatCurrency(pkg.newUsd, currency)}</div>
+                  <div className="price-main">{formatCurrency(pkg.newKes, currency)}</div>
                   <p className="savings-line" style={{ margin: "8px 0 0" }}>
-                    Save {formatCurrency(savedUsd, currency)} · Code {pkg.code} · {pkg.timeline}
+                    Save {formatCurrency(savedKes, currency)} · Code {pkg.code} · {pkg.timeline}
                   </p>
 
                   <ul style={{ margin: "22px 0 0", padding: "20px 0 0", borderTop: "1px solid var(--border)", listStyle: "none", display: "grid", gap: "11px" }}>
@@ -206,7 +206,7 @@ export default function OffersSection() {
                     state={{
                       service: pkg.service,
                       promoCode: pkg.code,
-                      prefillMessage: `I'd like to claim the ${pkg.name} package (${formatCurrency(pkg.newUsd, currency)}, down from ${formatCurrency(pkg.oldUsd, currency)}) using discount code ${pkg.code}.`,
+                      prefillMessage: `I'd like to claim the ${pkg.name} package (${formatCurrency(pkg.newKes, currency)}, down from ${formatCurrency(pkg.oldKes, currency)}) using discount code ${pkg.code}.`,
                     }}
                     className={pkg.featured ? "btn btn-primary" : "btn btn-secondary"}
                     style={{ width: "100%" }}

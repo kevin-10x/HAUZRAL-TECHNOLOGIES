@@ -508,7 +508,7 @@ function ProjectRequestForm({ user }) {
             <input
               type="text"
               maxLength={100}
-              placeholder="e.g. $2,500 or KES 180,000"
+              placeholder="e.g. KES 35,000 or $270"
               value={form.budget}
               onChange={(e) => setForm((f) => ({ ...f, budget: e.target.value }))}
             />

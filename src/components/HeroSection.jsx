@@ -4,6 +4,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, Tag } from "lucide-react";
 import heroTechStudio from "../assets/images/hero_tech_studio_1798095565760.jpg";
 import { AmbientContours, EDITORIAL_EASE } from "./MotionPrimitives";
+import { WhatsAppLinkButton } from "./WhatsAppButton";
 import { CURATED_PROJECTS, mergeWithLiveGitHub } from "../data/projects";
 import { useGitHubRepos } from "../hooks/useGitHubRepos";
 
@@ -81,9 +82,13 @@ function HeroSection() {
                   "Hi Hauzral team, I'd like to claim the HAUZRAL20 (20% off first project) offer and discuss solving a business challenge.",
               }}
             >
-              Claim 20% off — Start a project <ArrowRight size={16} />
+              Claim 20% off — Request quote <ArrowRight size={16} />
             </Link>
-            <Link className="btn btn-secondary" to="/work/zral-ai">
+            <WhatsAppLinkButton
+              message="Hi Hauzral Technologies, I'd like to discuss a project and claim the HAUZRAL20 offer."
+              label="Chat on WhatsApp"
+            />
+            <Link className="btn btn-ghost" to="/work/zral-ai">
               Explore Zral AI
             </Link>
           </motion.div>

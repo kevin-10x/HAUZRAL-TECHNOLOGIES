@@ -6,6 +6,7 @@ import ProblemSolverSection from "../components/ProblemSolverSection";
 import OffersSection from "../components/OffersSection";
 import ServicesSection from "../components/ServicesSection";
 import ProjectsSection from "../components/ProjectsSection";
+import QuoteRequestSection from "../components/QuoteRequestSection";
 import { EditorialReveal, KineticRule } from "../components/MotionPrimitives";
 import zralAiShowcase from "../assets/images/zral_ai_showcase_1798095565537.jpg";
 import problemSolverTeam from "../assets/images/problem_solver_team_1798095564211.jpg";
@@ -54,7 +55,7 @@ function HomePage() {
         <EditorialReveal>
           <div className="spotlight-dark">
             <div>
-              <p className="eyebrow">Flagship build · Open on GitHub</p>
+              <p className="eyebrow">Flagship build · Live &amp; open on GitHub</p>
               <h2 style={{ marginBottom: "16px", fontSize: "clamp(2rem, 3.8vw, 3rem)" }}>
                 Introducing <span style={{ color: "#34d399" }}>Zral AI</span>
               </h2>
@@ -79,21 +80,35 @@ function HomePage() {
 
               <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
                 <a
-                  href="https://github.com/kevin-10x/ZRAL-AI"
+                  href="https://hauzral-technologies.southafricanorth.cloudapp.azure.com/zral/login"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="btn btn-primary"
                 >
-                  View Zral AI on GitHub
+                  Open Zral AI
+                  <ArrowUpRight size={15} />
+                </a>
+                <a
+                  href="https://github.com/kevin-10x/ZRAL-AI"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn"
+                  style={{
+                    background: "rgba(255,255,255,0.08)",
+                    borderColor: "rgba(255,255,255,0.22)",
+                    color: "#f3f7f5",
+                  }}
+                >
+                  View on GitHub
                   <ArrowUpRight size={15} />
                 </a>
                 <Link
                   to="/work/zral-ai"
                   className="btn"
                   style={{
-                    background: "rgba(255,255,255,0.08)",
-                    borderColor: "rgba(255,255,255,0.22)",
-                    color: "#f3f7f5",
+                    background: "transparent",
+                    borderColor: "rgba(255,255,255,0.16)",
+                    color: "#d5e5de",
                   }}
                 >
                   Read case study
@@ -183,46 +198,8 @@ function HomePage() {
       <KineticRule />
       <ProjectsSection featuredOnly />
 
-      <section className="section">
-        <EditorialReveal>
-          <div className="cta-band">
-            <div>
-              <p className="eyebrow" style={{ color: "#f59e0b", marginBottom: "10px" }}>
-                Limited launch offer · Code HAUZRAL20
-              </p>
-              <h2>Have a tough problem? Let&apos;s solve it this month.</h2>
-              <p>
-                Book a free discovery review and claim 20% off your first web, software, or AI engagement.
-              </p>
-            </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
-              <Link
-                to="/contact"
-                state={{
-                  promoCode: "HAUZRAL20",
-                  prefillMessage:
-                    "Hi Hauzral team, I'd like to claim HAUZRAL20 (20% off first project) and book a free technical discovery review.",
-                }}
-                className="btn btn-primary"
-              >
-                Claim 20% off now
-                <ArrowRight size={16} />
-              </Link>
-              <Link
-                to="/services#estimator"
-                className="btn"
-                style={{
-                  background: "rgba(255,255,255,0.08)",
-                  borderColor: "rgba(255,255,255,0.22)",
-                  color: "#f3f7f5",
-                }}
-              >
-                Calculate pricing
-              </Link>
-            </div>
-          </div>
-        </EditorialReveal>
-      </section>
+      <KineticRule />
+      <QuoteRequestSection />
     </>
   );
 }
