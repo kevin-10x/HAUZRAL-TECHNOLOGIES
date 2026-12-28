@@ -9,7 +9,6 @@ import ProjectsSection from "../components/ProjectsSection";
 import QuoteRequestSection from "../components/QuoteRequestSection";
 import { EditorialReveal, KineticRule } from "../components/MotionPrimitives";
 import zralAiShowcase from "../assets/images/zral_ai_showcase_1798095565537.jpg";
-import problemSolverTeam from "../assets/images/problem_solver_team_1798095564211.jpg";
 
 const MARQUEE_ITEMS = [
   "Zral AI Agent Specs",
@@ -134,22 +133,58 @@ function HomePage() {
       <section className="section">
         <EditorialReveal>
           <div className="art-feature">
-            <div className="art-feature-media">
-              <img
-                src={problemSolverTeam}
-                alt="Engineers and designers collaborating around architecture sketches and laptops"
-                referrerPolicy="no-referrer"
-                style={{ objectPosition: "left 40%" }}
-              />
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", alignItems: "start" }}>
+              <figure style={{ margin: 0 }}>
+                <div
+                  style={{
+                    borderRadius: "18px",
+                    overflow: "hidden",
+                    border: "1px solid var(--border)",
+                    boxShadow: "var(--shadow)",
+                    aspectRatio: "3 / 4",
+                    background: "var(--bg-elevated)",
+                  }}
+                >
+                  <img
+                    src="/assets/aistudio/Gemini_Generated_Image_7e827a9f.jpeg"
+                    alt="Kevin Kipkoech Kimutai, CEO & Founder of Hauzral Technologies"
+                    referrerPolicy="no-referrer"
+                    style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 18%", display: "block" }}
+                  />
+                </div>
+              </figure>
+              <figure style={{ margin: "24px 0 0" }}>
+                <div
+                  style={{
+                    borderRadius: "18px",
+                    overflow: "hidden",
+                    border: "1px solid var(--border)",
+                    boxShadow: "var(--shadow)",
+                    aspectRatio: "3 / 4",
+                    background: "var(--bg-elevated)",
+                  }}
+                >
+                  <img
+                    src="/assets/aistudio/Gemini_Generated_Image__2__3204b271.jpeg"
+                    alt="Kevin Kipkoech Kimutai, CEO & Founder of Hauzral Technologies editorial portrait"
+                    referrerPolicy="no-referrer"
+                    style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 18%", display: "block" }}
+                  />
+                </div>
+              </figure>
             </div>
             <div>
-              <p className="eyebrow">Direct partnership</p>
+              <p className="eyebrow">Direct CEO-led partnership</p>
               <h2 style={{ marginBottom: "14px" }}>
                 No agency black boxes—just <span className="highlight-accent">real builders</span>
               </h2>
-              <p className="section-lead" style={{ marginBottom: "24px" }}>
-                You talk straight to the engineers designing your database, interface, and AI workflows,
-                and you follow every milestone, note, and deliverable live in the client portal.
+              <p className="section-lead" style={{ marginBottom: "14px" }}>
+                Work directly with <strong>Kevin Kipkoech Kimutai</strong>, CEO &amp; Founder of Hauzral
+                Technologies, and our engineering team as we design your database, interface, and AI workflows—tracked
+                live in your client portal.
+              </p>
+              <p className="mono" style={{ fontSize: "0.78rem", color: "var(--muted)", margin: "0 0 24px" }}>
+                Kevin Kipkoech Kimutai · CEO, Founder &amp; Lead Engineer · Eldoret, Kenya
               </p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
                 <Link className="btn btn-primary" to="/services#estimator">
@@ -157,7 +192,7 @@ function HomePage() {
                   <ArrowRight size={15} />
                 </Link>
                 <Link className="btn btn-secondary" to="/about">
-                  Meet the founder
+                  Meet the CEO
                 </Link>
               </div>
             </div>

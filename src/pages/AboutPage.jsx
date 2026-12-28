@@ -1,7 +1,21 @@
-import React from "react";
+import React, { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Mail } from "lucide-react";
-import { EditorialReveal, KineticRule } from "../components/MotionPrimitives";
+import { EDITORIAL_EASE, EditorialReveal, KineticRule } from "../components/MotionPrimitives";
 import artMonolith from "../assets/images/art_process_monolith_1798093977534.jpg";
+
+const CEO_PHOTOS = [
+  {
+    src: "/assets/aistudio/Gemini_Generated_Image_7e827a9f.jpeg",
+    label: "Executive",
+    alt: "Kevin Kipkoech Kimutai, CEO & Founder of Hauzral Technologies",
+  },
+  {
+    src: "/assets/aistudio/Gemini_Generated_Image__2__3204b271.jpeg",
+    label: "Editorial",
+    alt: "Kevin Kipkoech Kimutai, CEO & Founder of Hauzral Technologies wearing sunglasses",
+  },
+];
 
 const CERTIFICATIONS = [
   "Front-End Development",
@@ -22,32 +36,100 @@ const CERTIFICATIONS = [
 ];
 
 function AboutPage() {
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+  const activePhoto = CEO_PHOTOS[activePhotoIndex];
+
   return (
     <section className="section">
       <div className="hero" style={{ gap: "48px", gridTemplateColumns: "0.82fr 1.18fr", paddingTop: "24px" }}>
         <EditorialReveal y={20}>
-          <figure style={{ margin: 0 }}>
+          <figure style={{ margin: 0, maxWidth: "360px" }}>
             <div
               style={{
+                position: "relative",
                 borderRadius: "24px",
                 overflow: "hidden",
                 border: "1px solid var(--border)",
                 boxShadow: "var(--shadow)",
-                maxWidth: "340px",
+                aspectRatio: "3 / 4",
                 background: "var(--bg-elevated)",
               }}
             >
-              <img
-                src="/founder-kevin.png"
-                alt="Kevin Kipkoech Kimutai, Founder and Lead Engineer"
-                referrerPolicy="no-referrer"
-                style={{ width: "100%", height: "auto", objectFit: "cover" }}
-              />
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={activePhoto.src}
+                  src={activePhoto.src}
+                  alt={activePhoto.alt}
+                  referrerPolicy="no-referrer"
+                  initial={{ opacity: 0, scale: 1.03 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    objectPosition: "center 18%",
+                    display: "block",
+                  }}
+                />
+              </AnimatePresence>
             </div>
-            <figcaption style={{ marginTop: "18px" }}>
+
+            <div
+              style={{
+                display: "flex",
+                gap: "10px",
+                marginTop: "14px",
+              }}
+              role="group"
+              aria-label="CEO portrait selection"
+            >
+              {CEO_PHOTOS.map((photo, idx) => {
+                const selected = idx === activePhotoIndex;
+                return (
+                  <button
+                    key={photo.src}
+                    type="button"
+                    onClick={() => setActivePhotoIndex(idx)}
+                    aria-pressed={selected}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      padding: "4px 10px 4px 4px",
+                      borderRadius: "10px",
+                      border: `1.5px solid ${selected ? "var(--accent)" : "var(--border)"}`,
+                      background: selected ? "var(--surface)" : "transparent",
+                      cursor: "pointer",
+                      color: selected ? "var(--text)" : "var(--muted)",
+                      fontSize: "0.78rem",
+                      fontWeight: 600,
+                      transition: "border-color 0.2s ease, background 0.2s ease",
+                    }}
+                  >
+                    <img
+                      src={photo.src}
+                      alt=""
+                      style={{
+                        width: "32px",
+                        height: "36px",
+                        borderRadius: "6px",
+                        objectFit: "cover",
+                        objectPosition: "center 18%",
+                        display: "block",
+                      }}
+                    />
+                    <span className="mono">{photo.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <figcaption style={{ marginTop: "16px" }}>
               <h3 style={{ margin: "0 0 4px", fontSize: "1.45rem" }}>Kevin Kipkoech Kimutai</h3>
               <p style={{ color: "var(--accent)", fontWeight: 600, margin: 0, fontSize: "0.94rem" }}>
-                Founder &amp; Lead Engineer
+                CEO, Founder &amp; Lead Engineer
               </p>
               <p className="mono" style={{ fontSize: "0.78rem", color: "var(--muted)", margin: "6px 0 0" }}>
                 Eldoret, Kenya
@@ -58,7 +140,7 @@ function AboutPage() {
 
         <EditorialReveal delay={0.1} y={24}>
           <div>
-            <p className="eyebrow">Meet the founder</p>
+            <p className="eyebrow">Meet the CEO &amp; founder</p>
             <h1 style={{ fontSize: "clamp(2.3rem, 4.4vw, 3.6rem)", marginBottom: "20px" }}>
               Driving <span className="serif-italic">innovation</span> at Hauzral
             </h1>
