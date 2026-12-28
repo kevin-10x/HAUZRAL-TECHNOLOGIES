@@ -1,6 +1,6 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { pages, pageSeo } from "./src/lib/seo.js";
 
 export default defineConfig(({ mode }) => {
@@ -16,7 +16,15 @@ export default defineConfig(({ mode }) => {
       const sha = /^[0-9a-f]{40}$/.test(env.VERCEL_GIT_COMMIT_SHA || "") ? env.VERCEL_GIT_COMMIT_SHA : "local-build";
       this.emitFile({ type: "asset", fileName: "hauzral-build.txt", source: sha + "\n" });
     } }, { name: "hauzral-seo-routes", apply: "build", closeBundle() {
-      const html = readFileSync("dist/index.html", "utf8");
+      let html = readFileSync("dist/index.html", "utf8");
+      // Azure is the sole canonical production site. Every public Vercel build
+      // remains crawlable so search engines can honor its explicit noindex.
+      if (env.VERCEL === "1" || env.VERCEL_GIT_COMMIT_SHA) {
+        html = html.replace(/(<meta name="robots" content=")[^"]*(")/, "$1noindex, nofollow$2");
+        writeFileSync("dist/index.html", html);
+        writeFileSync("dist/robots.txt", readFileSync("public/robots.txt", "utf8").replace(/^Sitemap:.*\r?\n?/gmi, ""));
+        rmSync("dist/sitemap.xml", {force: true});
+      }
       for (const route of Object.keys(pages).filter(route => route !== "/")) {
         const seo = pageSeo(route);
         const output = html.replace(/<title>.*?<\/title>/, "<title>" + seo.title + "</title>")
