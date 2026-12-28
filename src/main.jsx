@@ -24,6 +24,22 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { PageTransition, ScrollProgressLine } from "./components/MotionPrimitives";
 import FloatingWhatsApp from "./components/WhatsAppButton.jsx";
 import AIWidget from "./components/Widget.jsx";
+import {pageSeo} from "./lib/seo.js";
+
+function SeoRoute() {
+  const {pathname} = useLocation();
+  useEffect(() => {
+    const seo = pageSeo(pathname, window.location.hostname);
+    document.title = seo.title;
+    for (const [selector, value] of [['meta[name="description"]', seo.description], ['meta[property="og:title"]', seo.title], ['meta[property="og:description"]', seo.description], ['meta[property="og:url"]', seo.canonical || ""], ['meta[name="robots"]', seo.robots]]) {
+      document.querySelector(selector)?.setAttribute("content", value);
+    }
+    const link = document.querySelector('link[rel="canonical"]');
+    if (seo.canonical && link) link.setAttribute("href", seo.canonical);
+    else if (link) link.removeAttribute("href");
+  }, [pathname]);
+  return null;
+}
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -95,6 +111,7 @@ function App() {
           <MotionConfig reducedMotion="user">
             <ScrollProgressLine />
             <ScrollToTop />
+            <SeoRoute />
             <div className="page-shell">
               <Header />
               <main>

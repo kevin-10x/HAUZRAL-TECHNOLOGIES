@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /signup
+Disallow: /logout
+Disallow: /auth-callback
+Disallow: /settings
+Disallow: /client-portal
+Disallow: /analytics
+Disallow: /api/
+Disallow: /document
+Sitemap: https://hauzral-technologies.southafricanorth.cloudapp.azure.com/sitemap.xml

@@ -145,9 +145,7 @@ function AboutPage() {
               Driving <span className="serif-italic">innovation</span> at Hauzral
             </h1>
             <p className="hero-text" style={{ marginBottom: "16px" }}>
-              Kevin Kipkoech Kimutai is a highly motivated Software Engineering student at the University of Eastern
-              Africa Baraton with a strong background in software development, artificial intelligence, and modern web
-              technologies.
+              Kevin Kipkoech Kimutai is a software engineering student at the University of Eastern Africa, Baraton (UEAB) and founder of Hauzral Technologies. He designs and builds custom software applications, web platforms and AI-driven automation tools.
             </p>
             <p className="hero-text">
               As the founder of <strong style={{ color: "var(--text)" }}>Hauzral Technologies</strong>, Kevin combines
@@ -185,6 +183,7 @@ function AboutPage() {
               >
                 GitHub
               </a>
+              <a href="https://github.com/Hauzral-technologies" target="_blank" rel="noopener noreferrer" className="btn btn-secondary">Hauzral on GitHub</a>
             </div>
           </div>
         </EditorialReveal>

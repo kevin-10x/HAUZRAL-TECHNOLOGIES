@@ -180,7 +180,7 @@ function HomePage() {
               </h2>
               <p className="section-lead" style={{ marginBottom: "14px" }}>
                 Work directly with <strong>Kevin Kipkoech Kimutai</strong>, CEO &amp; Founder of Hauzral
-                Technologies, and our engineering team as we design your database, interface, and AI workflows—tracked
+                Technologies. Kevin is a software engineering student at the University of Eastern Africa, Baraton. Work with our engineering team as we design your database, interface, and AI workflows—tracked
                 live in your client portal.
               </p>
               <p className="mono" style={{ fontSize: "0.78rem", color: "var(--muted)", margin: "0 0 24px" }}>

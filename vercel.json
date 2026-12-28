@@ -22,7 +22,8 @@
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
         "Strict-Transport-Security": "max-age=31536000",
-        "Content-Security-Policy": "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+        "Content-Security-Policy": "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+        "X-Robots-Tag": "noindex, nofollow"
       },
       "continue": true
     },
@@ -31,7 +32,11 @@
       "dest": "server/index.js"
     },
     {
-      "src": "/(.*\\.(js|css|png|jpg|jpeg|gif|svg|ico|pdf|woff|woff2|ttf|eot|txt))",
+      "src": "/(about|services|work|contact)/?",
+      "dest": "/$1/index.html"
+    },
+    {
+      "src": "/(.*\\.(js|css|png|jpg|jpeg|gif|svg|ico|pdf|woff|woff2|ttf|eot|txt|xml))",
       "dest": "/$1"
     },
     {
